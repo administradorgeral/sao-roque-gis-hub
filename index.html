@@ -14,9 +14,6 @@
   <!-- Proj4js para Projeção SIRGAS 2000 / UTM Zona 23S -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 
-  <!-- Marked.js para Renderização de Markdown Rico com IA -->
-  <script src="js/vendor/marked.min.js"></script>
-
   <!-- Google Fonts: Inter & IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,65 +21,12 @@
 
   <!-- Estilos da Aplicação -->
   <link rel="stylesheet" href="css/style.css?v=4">
-  <link rel="stylesheet" href="css/ai-search.css?v=1">
 </head>
 <body>
 
 <div id="app-container">
   <!-- Canvas do Mapa 100% Imersivo Full-Screen (Sem Barra Superior) -->
   <div id="map" role="application" aria-label="Mapa Interativo de São Roque"></div>
-
-  <!-- Barra de Pesquisa com IA Territorial Flutuante -->
-  <div id="ai-search-container" class="ai-search-container" role="search" aria-label="Pesquisar com IA">
-    <div class="ai-search-input-wrapper">
-      <span class="ai-search-sparkle-icon" title="Assistente IA Territorial de São Roque" aria-hidden="true">✨</span>
-      <input type="text" id="ai-search-input" class="ai-search-input" 
-             placeholder="Pergunte qualquer coisa à IA: obras da Carta 13, pousada em Canguera, desdobro de lote, recuos, bairros..."
-             autocomplete="off" spellcheck="false" aria-label="Pergunta ou busca territorial com IA">
-      <div class="ai-search-actions">
-        <span class="ai-search-kbd" title="Pressione / ou Ctrl+K para buscar com IA">/</span >
-        <button id="ai-search-clear" class="ai-search-btn-icon" type="button" aria-label="Limpar busca" style="display: none;">&times;</button>
-        <button id="ai-search-submit" class="ai-search-btn-submit" type="button" aria-label="Consultar IA" title="Consultar com IA">
-          <span>Perguntar</span>
-          <span class="btn-spark">✨</span>
-        </button>
-      </div>
-    </div>
-    <!-- Indicador de Ponto Selecionado no Mapa (Selection Pin Marker) -->
-    <div id="ai-search-pin-indicator" class="ai-pin-indicator" style="display: none;">
-      <div class="ai-pin-indicator-left">
-        <span class="ai-pin-indicator-badge">📍 PONTO SELECIONADO</span>
-        <span id="ai-pin-info-text">Carregando dados do local...</span>
-      </div>
-      <button id="ai-pin-clear-btn" class="ai-pin-clear-btn" type="button" aria-label="Remover seleção do mapa" title="Remover seleção do mapa">&times;</button>
-    </div>
-    <!-- Dropdown com Sugestões e Respostas -->
-    <div id="ai-search-dropdown" class="ai-search-dropdown" style="display: none;" aria-live="polite">
-      <!-- Sugestões Rápidas -->
-      <div id="ai-search-suggestions" class="ai-search-suggestions">
-        <div class="ai-sug-header">💡 Sugestões de Perguntas Rápidas</div>
-        <div class="ai-chips-grid">
-          <button type="button" class="ai-chip" data-query="O que é ruim em São Roque segundo o diagnóstico territorial, leis e o Plano Diretor?">⚠️ Diagnóstico Territorial e Gargalos</button>
-          <button type="button" class="ai-chip" data-query="Quais as diretrizes da Carta II sobre a Macrozona de Urbanização Específica (ZUE)?">📜 Carta II: ZUE em Mananciais</button>
-          <button type="button" class="ai-chip" data-query="Quais são as regras de zoneamento e parcelamento em Canguera na Carta VII?">🍇 Carta VII: Zoneamento de Canguera</button>
-          <button type="button" class="ai-chip" data-query="Quais são as restrições construtivas e de saneamento na APA de Itupararanga?">💧 APA de Itupararanga & Mananciais</button>
-          <button type="button" class="ai-chip" data-query="Quais são as 22 obras estruturantes e prioritárias de São Roque?">🗺️ Carta XIII: 22 Obras Prioritárias</button>
-          <button type="button" class="ai-chip" data-query="Posso abrir uma pousada em Canguera na Rota do Vinho?">🏨 Pousada em Canguera</button>
-          <button type="button" class="ai-chip" data-query="Qual o lote mínimo, taxa de ocupação e recuos no Jardim Villaça?">📐 Lote Mínimo no Jardim Villaça</button>
-          <button type="button" class="ai-chip" data-query="Como funciona o desdobro e fracionamento de lote em São Roque?">✂️ Como fazer Desdobro de Lote?</button>
-          <button type="button" class="ai-chip" data-query="O que define a Carta I sobre o Macrozoneamento Municipal de 2026?">📍 Carta I: Macrozoneamento 2026</button>
-          <button type="button" class="ai-chip" data-query="Posso parcelar ou construir em terreno com declividade acima de 30%?">⛰️ Declividade > 30% e Nascentes</button>
-          <button type="button" class="ai-chip" data-query="Onde posso construir galpão industrial e comercial em Maylasky?">🏭 Galpão e Indústria em Maylasky</button>
-          <button type="button" class="ai-chip" data-query="Como funciona a Outorga Onerosa e a Transferência de Potencial Construtivo?">💰 Outorga Onerosa (OODC) e TPC</button>
-          <button type="button" class="ai-chip" data-query="Quais são os limites de altura e restrições do Aeroporto Catarina?">✈️ Aeroporto Catarina (ASA 20km)</button>
-          <button type="button" class="ai-chip" data-query="Qual a população e quantidade de domicílios de São Roque no Censo 2022?">👥 População Censo IBGE 2022</button>
-        </div>
-      </div>
-      <!-- Painel de Resposta da IA -->
-      <div id="ai-search-response" class="ai-search-response" style="display: none;">
-      </div>
-    </div>
-  </div>
 
   <!-- Backdrop para Dispositivos Móveis -->
   <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
@@ -114,9 +58,6 @@
         </button>
         <button id="tab-btn-leis" class="panel-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-pane-leis">
           ⚖️ <span>Leis</span>
-        </button>
-        <button id="tab-btn-ai" class="panel-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-pane-ai">
-          ✨ <span>Busca IA</span>
         </button>
       </div>
 
@@ -1614,36 +1555,6 @@
           💡 <strong>Inteligência Territorial:</strong> Clique em qualquer zona do mapa para inspecionar os parâmetros e as leis que incidem exatamente sobre aquele local.
         </div>
       </div>
-
-      <!-- ABA 3: CONSULTA COM IA TERRITORIAL -->
-      <div id="tab-pane-ai" class="tab-pane" role="tabpanel" aria-label="Assistente IA Territorial" style="display: none;">
-        <div class="pyramid-banner" style="margin-bottom: 12px; background: #eff6ff; border-left: 4px solid #2563eb;">
-          <strong>🧠 Inteligência Territorial Integrada e Irrestrita:</strong><br>
-          <span style="font-size: 0.72rem; color: #1e3a8a;">
-            Faça perguntas abertas em linguagem natural sobre qualquer uma das <strong>13 Cartas do Plano Diretor 2026</strong>, as <strong>22 Obras Prioritárias (SRQ-01 a SRQ-22)</strong>, bairros, distritos, atividades (pousadas, indústrias, desdobro), outorga onerosa, declividade ou acervo de 1.709 artigos legais.
-          </span>
-        </div>
-        <div class="ai-sug-header">Perguntas Rápidas e Temas em Destaque</div>
-        <div class="ai-chips-grid" style="margin-bottom: 14px;">
-          <button type="button" class="ai-chip" data-query="O que é ruim em São Roque segundo o diagnóstico territorial, leis e o Plano Diretor?">⚠️ Diagnóstico Territorial e Gargalos</button>
-          <button type="button" class="ai-chip" data-query="Quais as diretrizes da Carta II sobre a Macrozona de Urbanização Específica (ZUE)?">📜 Carta II: ZUE em Mananciais</button>
-          <button type="button" class="ai-chip" data-query="Quais são as regras de zoneamento e parcelamento em Canguera na Carta VII?">🍇 Carta VII: Zoneamento de Canguera</button>
-          <button type="button" class="ai-chip" data-query="Quais são as restrições construtivas e de saneamento na APA de Itupararanga?">💧 APA de Itupararanga & Mananciais</button>
-          <button type="button" class="ai-chip" data-query="Quais são as 22 obras estruturantes e prioritárias de São Roque?">🗺️ Carta XIII: 22 Obras Prioritárias</button>
-          <button type="button" class="ai-chip" data-query="Posso abrir uma pousada em Canguera na Rota do Vinho?">🏨 Pousada em Canguera</button>
-          <button type="button" class="ai-chip" data-query="Qual o lote mínimo, taxa de ocupação e recuos no Jardim Villaça?">📐 Lote Mínimo no Jardim Villaça</button>
-          <button type="button" class="ai-chip" data-query="Como funciona o desdobro e fracionamento de lote em São Roque?">✂️ Como fazer Desdobro de Lote?</button>
-          <button type="button" class="ai-chip" data-query="O que define a Carta I sobre o Macrozoneamento Municipal de 2026?">📍 Carta I: Macrozoneamento 2026</button>
-          <button type="button" class="ai-chip" data-query="Posso parcelar ou construir em terreno com declividade acima de 30%?">⛰️ Declividade > 30% e Nascentes</button>
-          <button type="button" class="ai-chip" data-query="Onde posso construir galpão industrial e comercial em Maylasky?">🏭 Galpão e Indústria em Maylasky</button>
-          <button type="button" class="ai-chip" data-query="Como funciona a Outorga Onerosa e a Transferência de Potencial Construtivo?">💰 Outorga Onerosa (OODC) e TPC</button>
-          <button type="button" class="ai-chip" data-query="Quais são os limites de altura e restrições do Aeroporto Catarina?">✈️ Aeroporto Catarina (ASA 20km)</button>
-          <button type="button" class="ai-chip" data-query="Qual a população e quantidade de domicílios de São Roque no Censo 2022?">👥 População Censo IBGE 2022</button>
-        </div>
-        <div class="law-notice-card" style="margin-top: 10px;">
-          ✨ <strong>Dica de Uso:</strong> Use o atalho <code>/</code> ou <code>Ctrl + K</code> em qualquer momento para abrir e focar a barra de pesquisa IA. Você pode digitar perguntas completas e detalhadas!
-        </div>
-      </div>
     </div>
   </aside>
 
@@ -1680,7 +1591,6 @@
 </div>
 
 <!-- Aplicação Principal (Módulo ES6) -->
-<script src="js/worker-config.js"></script>
-<script type="module" src="js/app.js?v=5"></script>
+<script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

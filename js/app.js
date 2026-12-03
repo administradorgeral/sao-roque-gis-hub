@@ -14,7 +14,7 @@ import { FloatingPanel } from "./modules/floating-panel.js?v=2";
 import { OpacityManager } from "./modules/opacity-manager.js";
 import { LayerRegistry } from "./modules/layer-registry.js";
 import { LegislationCatalog } from "./modules/legislation-catalog.js";
-import { AISearchEngine } from "./modules/ai-search.js";
+import { SpatialCrossEngine } from "./modules/spatial-cross-engine.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
   // 1. Inicializa configuração com camadas dinâmicas
@@ -75,9 +75,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnLayersFab.addEventListener("click", () => floatingPanel.toggle());
   }
 
-  // 7. Assistente e Caixa de Pesquisa com IA Territorial
-  const aiSearchEngine = new AISearchEngine(map, layerManager, attributeModal, legislationCatalog);
-  await aiSearchEngine.init();
+  // 7. Motor de Topologia e Inteligência Territorial Cruzada (Dossiê Multicamadas)
+  const crossEngine = new SpatialCrossEngine();
+  await crossEngine.init();
 
   // Registro global protegido para inspeção e testes
   window.GIS = {
@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     floatingPanel,
     opacityManager,
     layerRegistry,
-    aiSearchEngine,
+    crossEngine,
     CONFIG: config,
     getPinLocation: () => (pinMarker && map.hasLayer(pinMarker)) ? pinMarker.getLatLng() : null,
     posicionarPin: (lat, lng) => posicionarPin(lat, lng),
@@ -96,9 +96,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (pinMarker) {
         map.removeLayer(pinMarker);
         pinMarker = null;
-        if (aiSearchEngine && typeof aiSearchEngine.onPinRemoved === "function") {
-          aiSearchEngine.onPinRemoved();
-        }
         atualizarCoordenadas(config.center[0], config.center[1]);
         mostrarToast("Seleção removida");
       }
@@ -233,9 +230,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const pos = e.target.getLatLng();
         atualizarCoordenadas(pos.lat, pos.lng);
         pinMarker.setTooltipContent("📍 <strong>Segure e arraste</strong> para analisar qualquer ponto");
-        if (aiSearchEngine && typeof aiSearchEngine.onPinChanged === "function") {
-          aiSearchEngine.onPinChanged(pos.lat, pos.lng);
-        }
         mostrarToast("📍 Ponto ajustado e analisado em todas as camadas!");
       });
 
@@ -244,8 +238,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const pos = pinMarker.getLatLng();
         atualizarCoordenadas(pos.lat, pos.lng);
 
-        if (aiSearchEngine?.crossEngine && typeof aiSearchEngine.crossEngine.buildCrossDossierForPoint === "function") {
-          const dossier = aiSearchEngine.crossEngine.buildCrossDossierForPoint(pos.lat, pos.lng, {
+        if (crossEngine && typeof crossEngine.buildCrossDossierForPoint === "function") {
+          const dossier = crossEngine.buildCrossDossierForPoint(pos.lat, pos.lng, {
             zoneamentoGeoJson: layerManager.layers.get("zoneamento_lc4006")?.data,
             distritosGeoJson: layerManager.layers.get("distritos")?.data,
             apaGeoJson: layerManager.layers.get("apa_itupararanga")?.data
@@ -290,9 +284,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     atualizarCoordenadas(lat, lng);
-    if (aiSearchEngine && typeof aiSearchEngine.onPinChanged === "function") {
-      aiSearchEngine.onPinChanged(lat, lng);
-    }
     mostrarToast("Local selecionado!");
   }
 
@@ -314,9 +305,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (pinMarker) {
           map.removeLayer(pinMarker);
           pinMarker = null;
-          if (aiSearchEngine && typeof aiSearchEngine.onPinRemoved === "function") {
-            aiSearchEngine.onPinRemoved();
-          }
           atualizarCoordenadas(config.center[0], config.center[1]);
           mostrarToast("Seleção removida");
         }

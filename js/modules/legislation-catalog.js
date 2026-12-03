@@ -108,21 +108,19 @@ export class LegislationCatalog {
   initTabs() {
     const tabMapas = document.getElementById("tab-btn-mapas");
     const tabLeis = document.getElementById("tab-btn-leis");
-    const tabAi = document.getElementById("tab-btn-ai");
     const paneMapas = document.getElementById("tab-pane-mapas");
     const paneLeis = document.getElementById("tab-pane-leis");
-    const paneAi = document.getElementById("tab-pane-ai");
 
     if (!tabMapas || !tabLeis || !paneMapas || !paneLeis) return;
 
     const deactivateAll = () => {
-      [tabMapas, tabLeis, tabAi].forEach(t => {
+      [tabMapas, tabLeis].forEach(t => {
         if (t) {
           t.classList.remove("active");
           t.setAttribute("aria-selected", "false");
         }
       });
-      [paneMapas, paneLeis, paneAi].forEach(p => {
+      [paneMapas, paneLeis].forEach(p => {
         if (p) {
           p.style.display = "none";
           p.classList.remove("active");
