@@ -136,7 +136,7 @@
       cadId: "CAD-01",
       titulo: "Prédios 50–100m, OUC/Catarina (E08) e lote mínimo pela metade na ZUE Turística (E05/PLC 04)",
       resumoSimples:
-        "92,5% das ZUEs verticais ficam fora da mancha urbana (IBGE). Sem Emenda 03/PLC 04 o gabarito vai a 100m direto; com ela segue altura máx. 100m e Emenda 05/PLC 03 quebra sem Emenda 02. Além disso, Emenda 08/PLC 03 apaga a proteção aeronáutica do Aeroporto Catarina (§ 1º Art. 68) e Emenda 05/PLC 04 reduz o lote da ZUE-IT de 1.000 m² para até 500 m² priorizando acesso controlado.",
+        "92,5% das ZUEs verticais ficam fora da mancha urbana (IBGE). Sem Emenda 03/PLC 04 o gabarito vai a 100m direto; com ela vai a 50m (altura máx. 100m), sobe Área Verde em Manancial (10%→30%), ZUE-IT (10%→20%) e ZUE-OE (2%→10%), e Emenda 05/PLC 03 quebra sem Emenda 02. Além disso, Emenda 08/PLC 03 apaga a proteção aeronáutica do Aeroporto Catarina (§ 1º Art. 68) com texto genérico sobre todo o Art. 68 e Emenda 05/PLC 04 reduz o lote da ZUE-IT de 1.000 m² para até 500 m² priorizando acesso controlado.",
       ondeImpacta: "Vetor Norte (Castello Branco / Mombaça), raio de 10 km do Aeroporto Catarina e ZUE Turística.",
       shareKey: "predios",
     },
@@ -205,7 +205,7 @@
       chip: "13 Emendas",
       titulo: "PACOTE DAS 13 EMENDAS: AVANÇOS, CHOQUES E COLATERAIS",
       numero: "8 EMENDAS NO PLC 03 + 5 NO PLC 04",
-      corpo: "Emendas recentes trazem transição OODC, SP-ÁGUAS e proteção a UCs/ZUE-IT, mas Emenda 08 apaga regra do Aeroporto Catarina (§ 1º Art. 68) e colide com Emenda 06 nas escolas, Emenda 04 apaga certidão SABESP e Emenda 05/PLC 04 corta lote da ZUE-IT a 500 m².",
+      corpo: "Emendas recentes trazem transição OODC, SP-ÁGUAS, Área Verde (30% Manancial / 20% ZUE-IT) e proteção a UCs, mas Emenda 08 apaga regra do Aeroporto Catarina (§ 1º Art. 68) e colide com Emenda 06 nas escolas, Emenda 04 apaga certidão SABESP e Emenda 05/PLC 04 corta lote da ZUE-IT a 500 m².",
       fonte: "Emendas 01–08/PLC 03 + Emendas 01–05/PLC 04 e Regras de Interação (INT-01 a INT-15).",
     },
     {
@@ -602,7 +602,15 @@
       list
         .map((e) => {
           const isOn = activeEmendas.has(e.id);
-          const badgeCls = e.orientacao_efeito === "PROTETIVA" ? "m-pill-ok" : e.orientacao_efeito === "PERMISSIVA" ? "m-pill-crit" : "m-pill-warn";
+          const badgeCls =
+            e.badge_classe === "b-CRITICO" || e.orientacao_efeito === "PERMISSIVA"
+              ? "m-pill-crit"
+              : e.orientacao_efeito === "PROTETIVA" || e.orientacao_efeito === "PROTETIVA_SOCIAL" || e.orientacao_efeito === "COMPENSATORIA"
+              ? "m-pill-ok"
+              : "m-pill-warn";
+          const riscosTxt = Array.isArray(e.riscos_introduzidos)
+            ? e.riscos_introduzidos.filter(Boolean).join(" • ")
+            : String(e.riscos_introduzidos || "");
           const artsBlocos = blocos.filter((b) => (b.emendas_ids || []).includes(e.id));
           return `
           <article class="emenda-toggle-card ${isOn ? "is-on" : "is-off"}">
@@ -620,7 +628,7 @@
               </label>
             </div>
             <p class="m-simple-box" style="margin-top:8px;">${esc(e.resumo_simples)}</p>
-            ${e.riscos_introduzidos ? `<div class="m-impact-strip"><strong>Atenção / Efeito colateral:</strong> ${esc(e.riscos_introduzidos)}</div>` : ""}
+            ${riscosTxt ? `<div class="m-impact-strip"><strong>Atenção / Efeito colateral:</strong> ${esc(riscosTxt)}</div>` : ""}
             <details class="legal-drawer">
               <summary>⚖️ Base jurídica, efeito isolado e bloco da lei (${artsBlocos.length} artigo(s))</summary>
               <div class="legal-drawer-body">
