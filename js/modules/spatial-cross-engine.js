@@ -16,6 +16,7 @@
  * ===============================================================================
  */
 
+import { DATA_VERSION } from "../config.js";
 import { ALL_33_LAYERS, LayerIntelligenceCatalog } from "./spatial/layer-intelligence-catalog.js";
 import { SpatialLocator } from "./spatial/spatial-locator.js";
 import { CommunityVoiceEngine } from "./spatial/community-voice-engine.js";
@@ -48,18 +49,29 @@ export class SpatialCrossEngine {
       }
     }
     if (typeof fetch !== "undefined") {
-      const resp = await fetch(`${url}?v=${Date.now()}`);
+      const sep = url.includes("?") ? "&" : "?";
+      const resp = await fetch(`${url}${sep}v=${DATA_VERSION}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status} em ${url}`);
       return await resp.json();
     }
     return null;
   }
 
-  async init() {
+  async ensureInitialized(dataSources = {}) {
+    if (this.isLoaded) return true;
+    if (!this._initPromise) {
+      this._initPromise = this.init(dataSources).finally(() => {
+        if (!this.isLoaded) this._initPromise = null;
+      });
+    }
+    return this._initPromise;
+  }
+
+  async init(dataSources = {}) {
     try {
       const [graphData] = await Promise.all([
         this.fetchJson("data/grafo_territorial_sao_roque.json"),
-        this.locator.init().catch(err => {
+        this.locator.init(dataSources).catch(err => {
           console.warn("[SpatialCrossEngine] Aviso ao inicializar SpatialLocator:", err);
           return false;
         }),

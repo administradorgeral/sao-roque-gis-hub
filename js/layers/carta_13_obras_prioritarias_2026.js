@@ -12,7 +12,7 @@ export const carta13ObrasPrioritarias2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Programa de Intervenções e Obras Prioritárias da Minuta do Plano Diretor (Agosto/2026 - Revisão 05)",
   escala: "1:25.000 (Indicada)",
-  rasterUrl: "data/carta_13_obras_prioritarias_mapa.png?v=20261115_transp",
+  rasterUrl: "data/carta_13_obras_prioritarias_mapa.webp?v=20261115_transp",
   rasterBounds: [[-23.65394, -47.20889], [-23.41153, -46.99093]],
   url: "data/territorio_municipal_sao_roque_web.geojson",
   style: (feature) => ({

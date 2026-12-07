@@ -55,14 +55,116 @@ document.addEventListener("DOMContentLoaded", async () => {
   const legislationCatalog = new LegislationCatalog(attributeModal);
   await legislationCatalog.init();
 
-  const layerManager = new LayerManager(map, attributeModal);
+  const layerManager = new LayerManager(map, attributeModal, canvasRenderer);
   layerManager.setLegislationCatalog(legislationCatalog);
 
   const opacityManager = new OpacityManager(layerManager);
   const layerRegistry = new LayerRegistry(layerManager, attributeModal, opacityManager);
 
-  // 6. Painel Flutuante de Camadas (Floating Layer Card)
+  // 6. Painel Flutuante de Camadas & Gaveta de Legenda Ativa
   const btnLayersFab = document.getElementById("btn-layers-fab");
+  const btnLegendFab = document.getElementById("btn-legend-fab");
+  const activeLegendSheet = document.getElementById("active-legend-sheet");
+  const activeLegendBody = document.getElementById("active-legend-body");
+  const activeLegendSub = document.getElementById("active-legend-subtitle");
+  const btnLegendClose = document.getElementById("btn-legend-close");
+  const activeLayersBadge = document.getElementById("active-layers-badge");
+  const panelBackdrop = document.getElementById("panel-backdrop");
+
+  function isLegendOpen() {
+    return Boolean(activeLegendSheet && !activeLegendSheet.classList.contains("legend-closed"));
+  }
+
+  function closeActiveLegend() {
+    if (!activeLegendSheet) return;
+    activeLegendSheet.classList.add("legend-closed");
+    activeLegendSheet.setAttribute("aria-hidden", "true");
+    if (btnLegendFab) {
+      btnLegendFab.classList.remove("active-fab");
+      btnLegendFab.setAttribute("aria-expanded", "false");
+    }
+    if (panelBackdrop && window.innerWidth <= 768 && !floatingPanel.isOpen()) {
+      panelBackdrop.classList.remove("active");
+    }
+  }
+
+  function openActiveLegend() {
+    if (!activeLegendSheet) return;
+    if (window.innerWidth <= 768 && floatingPanel.isOpen()) {
+      floatingPanel.close();
+    }
+    renderActiveLegend();
+    activeLegendSheet.classList.remove("legend-closed");
+    activeLegendSheet.setAttribute("aria-hidden", "false");
+    if (btnLegendFab) {
+      btnLegendFab.classList.add("active-fab");
+      btnLegendFab.setAttribute("aria-expanded", "true");
+    }
+    if (panelBackdrop && window.innerWidth <= 768) {
+      panelBackdrop.classList.add("active");
+    }
+  }
+
+  function toggleActiveLegend() {
+    if (isLegendOpen()) closeActiveLegend();
+    else openActiveLegend();
+  }
+
+  function escapeHtmlLegend(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderActiveLegend() {
+    const visible = [];
+    for (const entry of layerManager.layers.values()) {
+      if (entry.visible) visible.push(entry);
+    }
+    if (activeLayersBadge) {
+      activeLayersBadge.textContent = String(visible.length);
+    }
+    if (activeLegendSub) {
+      activeLegendSub.textContent = `${visible.length} camada(s) visível(is) no mapa`;
+    }
+    if (!activeLegendBody) return;
+    if (visible.length === 0) {
+      activeLegendBody.innerHTML = `<div class="empty-state-card" style="padding:14px;">Nenhuma camada ativa no momento.<br/>Toque em <strong>Camadas</strong> ou nos atalhos de divergência para visualizar.</div>`;
+      return;
+    }
+
+    activeLegendBody.innerHTML = visible.map((entry) => {
+      const cfg = entry.config || {};
+      const toggle = layerRegistry.toggleElements.get(cfg.id);
+      const card = toggle ? toggle.closest(".layer-card") : null;
+      const chipEls = card ? Array.from(card.querySelectorAll(".zone-legend-grid .zone-chip")) : [];
+      const chipsHtml = chipEls.length > 0
+        ? chipEls.map((ch) => ch.outerHTML).join("")
+        : `<span class="zone-chip"><span class="zone-dot" style="background:${escapeHtmlLegend(cfg.cor || "#2563eb")};"></span> ${escapeHtmlLegend(cfg.description || cfg.name)}</span>`;
+
+      return `
+        <div class="active-legend-card">
+          <div class="active-legend-card-head">
+            <div class="active-legend-card-title">
+              <span class="zone-dot" style="background:${escapeHtmlLegend(cfg.cor || "#2563eb")};flex-shrink:0;"></span>
+              <span>${escapeHtmlLegend(cfg.name || cfg.id)}</span>
+            </div>
+            <button type="button" class="active-legend-hide-btn" data-hide-layer="${escapeHtmlLegend(cfg.id)}" title="Ocultar esta camada">Ocultar</button>
+          </div>
+          <div class="active-legend-chips">${chipsHtml}</div>
+        </div>`;
+    }).join("");
+
+    activeLegendBody.querySelectorAll("[data-hide-layer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const lid = btn.getAttribute("data-hide-layer");
+        layerManager.setVisible(lid, false);
+        layerRegistry.syncToggleUI(lid, false);
+      });
+    });
+  }
 
   const floatingPanel = new FloatingPanel(map, {
     panelSelector: "#floating-layers-panel",
@@ -73,16 +175,48 @@ document.addEventListener("DOMContentLoaded", async () => {
         btnLayersFab.classList.toggle("active-fab", isOpen);
         btnLayersFab.setAttribute("aria-expanded", String(isOpen));
       }
+      if (isOpen && window.innerWidth <= 768 && isLegendOpen()) {
+        closeActiveLegend();
+      }
     }
   });
 
   if (btnLayersFab) {
     btnLayersFab.addEventListener("click", () => floatingPanel.toggle());
   }
+  if (btnLegendFab) {
+    btnLegendFab.addEventListener("click", () => toggleActiveLegend());
+  }
+  if (btnLegendClose) {
+    btnLegendClose.addEventListener("click", () => closeActiveLegend());
+  }
+  if (panelBackdrop) {
+    panelBackdrop.addEventListener("click", () => {
+      if (isLegendOpen()) closeActiveLegend();
+    });
+  }
 
-  // 7. Motor de Topologia e Inteligência Territorial Cruzada (Dossiê Multicamadas)
+  // 7. Motor de Topologia e Inteligência Territorial Cruzada (Lazy-Loading no primeiro clique)
   const crossEngine = new SpatialCrossEngine();
-  await crossEngine.init();
+
+  function collectLoadedSpatialDataSources() {
+    return {
+      zoneamento2006: layerManager.layers.get("zoneamento")?.data || null,
+      zoneamentoMinuta2026: layerManager.layers.get("minuta-zoneamento")?.data || null,
+      distritos: layerManager.layers.get("distritos")?.data || null,
+      apa: layerManager.layers.get("apa_itupararanga")?.data || null,
+      setores: layerManager.layers.get("setores_censitarios")?.data || null,
+      logradouros: layerManager.layers.get("logradouros")?.data || null,
+      pedologia: layerManager.layers.get("pedologico")?.data || null,
+      geologia: layerManager.layers.get("geologia")?.data || null
+    };
+  }
+
+  async function ensureCrossEngineReady() {
+    if (crossEngine.isLoaded) return true;
+    mostrarToast("Carregando inteligência territorial...");
+    return crossEngine.ensureInitialized(collectLoadedSpatialDataSources());
+  }
 
   // Registro global protegido para inspeção e testes
   window.GIS = {
@@ -94,6 +228,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     opacityManager,
     layerRegistry,
     crossEngine,
+    ensureCrossEngineReady,
     CONFIG: config,
     getPinLocation: () => (pinMarker && map.hasLayer(pinMarker)) ? pinMarker.getLatLng() : null,
     posicionarPin: (lat, lng) => posicionarPin(lat, lng),
@@ -180,6 +315,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     return inside;
   }
 
+  function getRingBBox(ring) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const x = ring[i][0], y = ring[i][1];
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    return [minX, minY, maxX, maxY];
+  }
+
+  function getFeatureBBox(feat) {
+    if (feat._bbox) return feat._bbox;
+    const geom = feat.geometry;
+    if (!geom) return null;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const acc = (ring) => {
+      const b = getRingBBox(ring);
+      if (b[0] < minX) minX = b[0];
+      if (b[1] < minY) minY = b[1];
+      if (b[2] > maxX) maxX = b[2];
+      if (b[3] > maxY) maxY = b[3];
+    };
+    if (geom.type === "Polygon" && geom.coordinates?.[0]) {
+      acc(geom.coordinates[0]);
+    } else if (geom.type === "MultiPolygon" && geom.coordinates) {
+      for (const poly of geom.coordinates) {
+        if (poly?.[0]) acc(poly[0]);
+      }
+    } else {
+      return null;
+    }
+    feat._bbox = [minX, minY, maxX, maxY];
+    return feat._bbox;
+  }
+
   function findDivergencesAtLatLng(lat, lng) {
     const hits = [];
     for (const [id, entry] of layerManager.layers.entries()) {
@@ -187,6 +359,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       for (const feat of entry.data.features) {
         const geom = feat.geometry;
         if (!geom) continue;
+        const bbox = getFeatureBBox(feat);
+        if (bbox && (lng < bbox[0] || lng > bbox[2] || lat < bbox[1] || lat > bbox[3])) continue;
         let matched = false;
         if (geom.type === "Polygon") {
           matched = isPointInRing([lng, lat], geom.coordinates[0]);
@@ -245,6 +419,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       for (const feat of entry.data.features) {
         const geom = feat.geometry;
         if (!geom) continue;
+        const bbox = getFeatureBBox(feat);
+        if (bbox && (lng < bbox[0] || lng > bbox[2] || lat < bbox[1] || lat > bbox[3])) continue;
         if (geom.type === "Polygon") {
           if (isPointInRing([lng, lat], geom.coordinates[0])) {
             return feat.properties;
@@ -311,14 +487,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         mostrarToast("📍 Ponto ajustado e analisado em todas as camadas!");
       });
 
-      pinMarker.on("click", (e) => {
+      pinMarker.on("click", async (e) => {
         L.DomEvent.stopPropagation(e);
         const pos = pinMarker.getLatLng();
         atualizarCoordenadas(pos.lat, pos.lng);
 
+        await ensureCrossEngineReady();
         if (crossEngine && typeof crossEngine.buildCrossDossierForPoint === "function") {
           const dossier = crossEngine.buildCrossDossierForPoint(pos.lat, pos.lng, {
-            zoneamentoGeoJson: layerManager.layers.get("zoneamento_lc4006")?.data,
+            zoneamentoGeoJson: layerManager.layers.get("zoneamento")?.data || layerManager.layers.get("zoneamento_lc4006")?.data,
             distritosGeoJson: layerManager.layers.get("distritos")?.data,
             apaGeoJson: layerManager.layers.get("apa_itupararanga")?.data
           });
@@ -433,6 +610,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (floatingPanel && floatingPanel.isOpen()) {
         floatingPanel.close();
       }
+      if (isLegendOpen()) {
+        closeActiveLegend();
+      }
     }
   });
 
@@ -496,8 +676,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       autoRegisterOpacity: true,
       forceVisibleIds
     });
+    renderActiveLegend();
     console.log("[*] Registro de camadas concluído!");
   } else {
+    renderActiveLegend();
     console.warn("[!] Nenhuma camada configurada para carregamento.");
   }
 
@@ -526,10 +708,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  // Mantém chips rápidos sincronizados quando usuário usa checkboxes do painel flutuante
+  // Mantém chips rápidos e legenda ativa sincronizados
   layerManager.subscribe((eventName, entry) => {
     if (eventName === "visibilityChanged" && entry && entry.config) {
       layerRegistry.syncToggleUI(entry.config.id, entry.visible);
+      renderActiveLegend();
+    } else if (eventName === "loaded") {
+      renderActiveLegend();
+    } else if (eventName === "loadError" && entry?.config) {
+      mostrarToast(`Erro ao carregar ${entry.config.name || entry.config.id}`);
     }
   });
 

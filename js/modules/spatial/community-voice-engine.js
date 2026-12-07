@@ -14,6 +14,8 @@
  * ===============================================================================
  */
 
+import { DATA_VERSION } from "../../config.js";
+
 export class CommunityVoiceEngine {
   constructor() {
     this.data = null;
@@ -75,7 +77,8 @@ export class CommunityVoiceEngine {
       }
     }
     if (typeof fetch !== "undefined") {
-      const resp = await fetch(`${url}?v=${Date.now()}`);
+      const sep = url.includes("?") ? "&" : "?";
+      const resp = await fetch(`${url}${sep}v=${DATA_VERSION}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status} em ${url}`);
       return await resp.json();
     }

@@ -13,7 +13,7 @@ export const carta06SaoJoaoNovo2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Arts. 101, III, 102 a 150 e Quadros V a IX da Minuta de Revisão da LC nº 40/2006 (Agosto/2026 - Revisão 05)",
   escala: "1:12.500 (Indicada)",
-  rasterUrl: "data/carta_06_sao_joao_novo_mapa.png?v=20261115_nowindrose",
+  rasterUrl: "data/carta_06_sao_joao_novo_mapa.webp?v=20261115_nowindrose",
   rasterBounds: [[-23.55159, -47.08063], [-23.42156, -46.92527]],
   url: "data/distrito_sao_joao_novo.geojson",
   style: (feature) => ({

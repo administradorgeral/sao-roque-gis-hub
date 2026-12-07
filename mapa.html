@@ -20,7 +20,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Mapa Principal -->
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
@@ -31,8 +31,9 @@
   <!-- Backdrop para Dispositivos Móveis -->
   <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
 
-  <!-- Painel Flutuante de Camadas (Floating Layer Card) -->
+  <!-- Painel Flutuante de Camadas (Floating Layer Card / Bottom Sheet Mobile) -->
   <aside id="floating-layers-panel" class="floating-panel panel-closed" aria-label="Painel de Camadas e Basemaps" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
     <div class="panel-header">
       <div class="panel-brand">
         <span class="panel-logo" aria-hidden="true">🗺️</span>
@@ -102,6 +103,16 @@
                 <input type="range" id="opacity-div-zonas-50-100m" class="opacity-range" min="0.1" max="1" step="0.05" value="0.72" aria-label="Opacidade Zonas 50m-100m">
               </div>
             </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-zonas-50-100m">
+                <span class="legend-toggle-text">📊 Ver Legenda ZUEs 50–100m</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-zonas-50-100m" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="ZUE Desenvolvimento Econômico fora da mancha urbana (Gab. 50m / Alt. máx. 100m)"><span class="zone-dot" style="background: #ea580c;"></span> ZUE Desenv. Econômico (430,3 ha)</span>
+                <span class="zone-chip" title="ZUE Ocupação Estratégica fora da mancha urbana (Gab. 50m / Alt. máx. 100m)"><span class="zone-dot" style="background: #dc2626;"></span> ZUE Ocup. Estratégica (711,4 ha)</span>
+              </div>
+            </div>
           </div>
 
           <div class="layer-card" style="margin-bottom: 10px; border-left: 4px solid #d97706;">
@@ -122,6 +133,17 @@
               <div class="opacity-box full-width">
                 <span class="opacity-label">Opacidade</span>
                 <input type="range" id="opacity-div-conversao-rural" class="opacity-range" min="0.1" max="1" step="0.05" value="0.68" aria-label="Opacidade Conversão Rural">
+              </div>
+            </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-conversao-rural">
+                <span class="legend-toggle-text">📊 Ver Legenda Conversão &amp; PDA</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-conversao-rural" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Áreas rurais em 2006 convertidas para zonas urbanas/expansão no PL 2026"><span class="zone-dot" style="background: #d97706;"></span> Rural → Urbano (2.357,4 ha)</span>
+                <span class="zone-chip" title="Contraprova: áreas não rurais em 2006 revertidas a Rural no PL 2026"><span class="zone-dot" style="background: #059669;"></span> Reversão → Rural (933,1 ha)</span>
+                <span class="zone-chip" title="Parcela da conversão rural sobre zonas de proteção ambiental do PDA (LC 103/2020)"><span class="zone-dot" style="background: #9333ea;"></span> Sobre Proteção PDA (1.323,3 ha)</span>
               </div>
             </div>
           </div>
@@ -146,6 +168,16 @@
                 <input type="range" id="opacity-div-conflito-hidrico" class="opacity-range" min="0.1" max="1" step="0.05" value="0.72" aria-label="Opacidade Conflitos Hídricos">
               </div>
             </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-conflito-hidrico">
+                <span class="legend-toggle-text">📊 Ver Legenda APP &amp; AHS</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-conflito-hidrico" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Faixas marginais de APP hídrica (Código Florestal) na conversão rural"><span class="zone-dot" style="background: #0284c7;"></span> APP Hídrica 30m (409,9 ha)</span>
+                <span class="zone-chip" title="Áreas Hidrologicamente Sensíveis (PDA 2019); 406,04 ha coincidem com APP (união 512,55 ha)"><span class="zone-dot" style="background: #0369a1;"></span> AHS PDA 2019 (508,7 ha · união 512,6)</span>
+              </div>
+            </div>
           </div>
 
           <div class="layer-card" style="margin-bottom: 10px; border-left: 4px solid #db2777;">
@@ -166,6 +198,16 @@
               <div class="opacity-box full-width">
                 <span class="opacity-label">Opacidade</span>
                 <input type="range" id="opacity-div-risco-carta13" class="opacity-range" min="0.1" max="1" step="0.05" value="0.75" aria-label="Opacidade Risco Carta XIII">
+              </div>
+            </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-risco-carta13">
+                <span class="legend-toggle-text">📊 Ver Legenda Carta XIII</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-risco-carta13" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Manchas magenta reconstruídas das 22 áreas prioritárias da Carta XIII (triagem indicativa)"><span class="zone-dot" style="background: #db2777;"></span> Manchas Carta XIII (746,4 ha)</span>
+                <span class="zone-chip" title="Trechos onde a conversão rural→urbano intercepta manchas prioritárias da Carta XIII"><span class="zone-dot" style="background: #be123c;"></span> Sobre Conversão Rural (59,4 ha)</span>
               </div>
             </div>
           </div>
@@ -190,6 +232,16 @@
                 <input type="range" id="opacity-div-pl-vs-audiencias" class="opacity-range" min="0.1" max="1" step="0.05" value="0.80" aria-label="Opacidade Divergência PL vs Audiências">
               </div>
             </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-pl-vs-audiencias">
+                <span class="legend-toggle-text">📊 Ver Legenda PL × Audiências</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-pl-vs-audiencias" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Polígonos no KMZ protocolado na Câmara ausentes na envoltória das Audiências Públicas"><span class="zone-dot" style="background: #e11d48;"></span> Só no PL Protocolado (36,49 ha)</span>
+                <span class="zone-chip" title="Polígonos exibidos nas Audiências e excluídos do KMZ final protocolado"><span class="zone-dot" style="background: #7c3aed;"></span> Só nas Audiências (1,44 ha)</span>
+              </div>
+            </div>
           </div>
 
           <div class="layer-card" style="margin-bottom: 10px; border-left: 4px solid #ea580c;">
@@ -212,6 +264,27 @@
                 <input type="range" id="opacity-div-zoneamento-pl2026" class="opacity-range" min="0.1" max="1" step="0.05" value="0.52" aria-label="Opacidade Zoneamento PL 2026">
               </div>
             </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-zoneamento-pl2026">
+                <span class="legend-toggle-text">📊 Ver Legenda das 13 Zonas (PL 2026)</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-zoneamento-pl2026" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Macrozona Rural (11.444,71 ha)"><span class="zone-dot" style="background: #84cc16;"></span> Rural</span>
+                <span class="zone-chip" title="ZUE - Interesse Turístico (8.991,27 ha · Emenda 05 reduz lote a 500 m²)"><span class="zone-dot" style="background: #f59e0b;"></span> ZUE Interesse Turístico</span>
+                <span class="zone-chip" title="ZUE - Chácaras Manancial (4.918,98 ha · CA máx. 1,0)"><span class="zone-dot" style="background: #14b8a6;"></span> ZUE Manancial</span>
+                <span class="zone-chip" title="ZUR - Média Densidade (1.888,07 ha)"><span class="zone-dot" style="background: #ec4899;"></span> ZUR Média Dens.</span>
+                <span class="zone-chip" title="ZUPA - Preservação Ambiental (915,06 ha · TO 10%→25% / CA 0,2→0,5)"><span class="zone-dot" style="background: #059669;"></span> ZUPA (+150%)</span>
+                <span class="zone-chip" title="ZUE - Ocupação Estratégica (758,35 ha · Gab. 50m / Alt. máx. 100m)"><span class="zone-dot" style="background: #ef4444;"></span> ZUE Ocup. Estratégica</span>
+                <span class="zone-chip" title="ZUR - Baixa Densidade (631,71 ha)"><span class="zone-dot" style="background: #f472b6;"></span> ZUR Baixa Dens.</span>
+                <span class="zone-chip" title="ZUE - Desenvolvimento Econômico (476,54 ha · Gab. 50m / Alt. máx. 100m)"><span class="zone-dot" style="background: #ea580c;"></span> ZUE Desenv. Econ.</span>
+                <span class="zone-chip" title="ZUE - Atividades Especiais da Raposo Tavares (187,02 ha)"><span class="zone-dot" style="background: #d97706;"></span> ZUE Ativ. Esp. RT</span>
+                <span class="zone-chip" title="Zona Urbana Industrial (155,31 ha)"><span class="zone-dot" style="background: #7c3aed;"></span> ZUI (Industrial)</span>
+                <span class="zone-chip" title="ZUE - Alta Intensidade (144,94 ha)"><span class="zone-dot" style="background: #dc2626;"></span> ZUE Alta Intens.</span>
+                <span class="zone-chip" title="ZUR - Alta Densidade (124,86 ha · CA máx. 4,0 / 24m–30m)"><span class="zone-dot" style="background: #be185d;"></span> ZUR Alta Dens.</span>
+                <span class="zone-chip" title="Zona Urbana Central (62,56 ha · CA máx. 4,8)"><span class="zone-dot" style="background: #991b1b;"></span> ZUC (Central)</span>
+              </div>
+            </div>
           </div>
 
           <div class="layer-card" style="margin-bottom: 10px; border-left: 4px solid #15803d;">
@@ -232,6 +305,16 @@
               <div class="opacity-box full-width">
                 <span class="opacity-label">Opacidade</span>
                 <input type="range" id="opacity-div-mata-camara-publico" class="opacity-range" min="0.1" max="1" step="0.05" value="0.65" aria-label="Opacidade Mata da Câmara">
+              </div>
+            </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-mata-camara-publico">
+                <span class="legend-toggle-text">📊 Ver Legenda Mata da Câmara</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-mata-camara-publico" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Parque Natural Municipal da Mata da Câmara — Unidade de Proteção Integral"><span class="zone-dot" style="background: #15803d;"></span> PNMSR Mata da Câmara (120,0 ha)</span>
+                <span class="zone-chip" title="Faixa externa pública de amortecimento de 500 m"><span class="zone-dot" style="background: #65a30d;"></span> Zona Amortecimento 500m (427,9 ha)</span>
               </div>
             </div>
           </div>
@@ -257,6 +340,16 @@
               <div class="opacity-box full-width">
                 <span class="opacity-label">Opacidade</span>
                 <input type="range" id="opacity-div-emendas-lc39-perimetros" class="opacity-range" min="0.1" max="1" step="0.05" value="0.55" aria-label="Opacidade Perímetros Emendas PLC 03">
+              </div>
+            </div>
+            <div class="legend-accordion">
+              <button class="legend-toggle" type="button" aria-expanded="false" aria-controls="legend-div-emendas-lc39-perimetros">
+                <span class="legend-toggle-text">📊 Ver Legenda Emendas PLC 03</span>
+                <span class="legend-icon">▼</span>
+              </button>
+              <div id="legend-div-emendas-lc39-perimetros" class="zone-legend-grid" aria-hidden="true">
+                <span class="zone-chip" title="Raio de 3 km do PNMSR Mata da Câmara — EIV + CONDEMA + audiência (Emenda 04/PLC 03)"><span class="zone-dot" style="background: #16a34a;"></span> Raio 3 km EIV/CONDEMA (4.835,3 ha)</span>
+                <span class="zone-chip" title="ZUEs Econômica & Estratégica sob OUC/Mombaça (Emendas 02, 03 e 05/PLC 03)"><span class="zone-dot" style="background: #2563eb;"></span> ZUEs sob OUC / AEIU 7 (1.234,9 ha)</span>
               </div>
             </div>
           </div>
@@ -1746,6 +1839,22 @@
     </div>
   </aside>
 
+  <!-- Gaveta Dinâmica de Legenda das Camadas Ativas -->
+  <aside id="active-legend-sheet" class="active-legend-sheet legend-closed" aria-label="Legenda das camadas ativas" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="legend-sheet-header">
+      <div class="legend-sheet-title-wrap">
+        <span aria-hidden="true">🏷️</span>
+        <div>
+          <div class="legend-sheet-title">Legenda Ativa</div>
+          <div id="active-legend-subtitle" class="legend-sheet-subtitle">0 camada(s) visível(is) no mapa</div>
+        </div>
+      </div>
+      <button id="btn-legend-close" class="btn-panel-close" type="button" aria-label="Fechar legenda ativa" title="Fechar legenda">&times;</button>
+    </div>
+    <div id="active-legend-body" class="legend-sheet-body"></div>
+  </aside>
+
   <!-- Barra Superior Compacta Mobile-First de Navegação Integrada -->
   <nav id="gis-hub-nav" class="gis-hub-nav" aria-label="Alternar módulo do Sistema Cidadão">
     <a class="hub-nav-pill" href="index.html">← Guia Cidadão</a>
@@ -1779,11 +1888,25 @@
     Coordenadas copiadas!
   </div>
 
-  <!-- Botões de Ação Flutuante (FAB) na Zona Natural do Polegar -->
+  <!-- Botões de Ação Flutuante (Pills à direita no Desktop / Thumb Dock inferior no Mobile) -->
   <nav class="fab-container" aria-label="Ações Rápidas do Mapa">
-    <button id="btn-gps" class="fab-btn" type="button" aria-label="Selecionar Local no Mapa" title="Selecionar Local no Mapa">📍</button>
-    <button id="btn-reset-zoom" class="fab-btn" type="button" aria-label="Centralizar no Município de São Roque" title="Centralizar São Roque">🏙️</button>
-    <button id="btn-layers-fab" class="fab-btn fab-primary" type="button" aria-label="Alternar Painel Flutuante de Camadas" title="Camadas & Território">📑</button>
+    <button id="btn-gps" class="fab-btn" type="button" aria-label="Analisar ponto no mapa" aria-pressed="false" title="Analisar ponto no mapa">
+      <span class="fab-icon" aria-hidden="true">📍</span>
+      <span class="fab-label">Analisar</span>
+    </button>
+    <button id="btn-reset-zoom" class="fab-btn" type="button" aria-label="Centralizar em São Roque" title="Centralizar São Roque">
+      <span class="fab-icon" aria-hidden="true">🎯</span>
+      <span class="fab-label">Centro</span>
+    </button>
+    <button id="btn-legend-fab" class="fab-btn" type="button" aria-label="Abrir legenda das camadas ativas" aria-expanded="false" title="Legenda das camadas ativas">
+      <span class="fab-icon" aria-hidden="true">🏷️</span>
+      <span class="fab-label">Legenda</span>
+    </button>
+    <button id="btn-layers-fab" class="fab-btn fab-primary" type="button" aria-label="Abrir painel de camadas e território" aria-expanded="false" title="Camadas e Território">
+      <span class="fab-icon" aria-hidden="true">📑</span>
+      <span class="fab-label">Camadas</span>
+      <span id="active-layers-badge" class="fab-badge">0</span>
+    </button>
   </nav>
 </div>
 
@@ -1799,6 +1922,6 @@
 </div>
 
 <!-- Aplicação Principal (Módulo ES6) -->
-<script type="module" src="js/app.js?v=9"></script>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>

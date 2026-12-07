@@ -13,7 +13,7 @@ export const carta05Maylasky2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Arts. 101, II, 102 a 150 e Quadros V a IX da Minuta de Revisão da LC nº 40/2006 (Agosto/2026 - Revisão 05)",
   escala: "1:12.500 (Indicada)",
-  rasterUrl: "data/carta_05_maylasky_mapa.png?v=20261115_nowindrose",
+  rasterUrl: "data/carta_05_maylasky_mapa.webp?v=20261115_nowindrose",
   rasterBounds: [[-23.67791, -47.09913], [-23.54788, -46.94378]],
   url: "data/distrito_maylasky_sao_roque.geojson",
   style: (feature) => ({

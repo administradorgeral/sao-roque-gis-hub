@@ -16,7 +16,7 @@ export const rbcvCinturaoVerdeConfig = {
   marco_legal: "Resolução 28 C/2.4 UNESCO, Lei Federal nº 9.985/00 (Art. 41), Dec. 12.035/24, Dec. Est. 47.094/02, LC nº 39/06",
   escala: "1:1.300.000 (Macroregional)",
   url: "data/rbcv_cinturao_verde_web.geojson",
-  rasterUrl: "data/rbcv_cinturao_verde_regional.png?v=20261115_depara",
+  rasterUrl: "data/rbcv_cinturao_verde_regional.webp?v=20261115_depara",
   rasterBounds: [[-25.35371, -47.53558], [-22.44058, -45.30193]],
   defaultVisible: false,
   defaultOpacity: 0.75,

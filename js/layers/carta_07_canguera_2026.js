@@ -13,7 +13,7 @@ export const carta07Canguera2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Arts. 101, IV, 102 a 150 e Quadros V a IX da Minuta de Revisão da LC nº 40/2006 (Agosto/2026 - Revisão 05)",
   escala: "1:12.500 (Indicada)",
-  rasterUrl: "data/carta_07_canguera_mapa.png?v=20261115_nowindrose",
+  rasterUrl: "data/carta_07_canguera_mapa.webp?v=20261115_nowindrose",
   rasterBounds: [[-23.66545, -47.29555], [-23.53541, -47.14019]],
   url: "data/distrito_canguera.geojson",
   style: (feature) => ({

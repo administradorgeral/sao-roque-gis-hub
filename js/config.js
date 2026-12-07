@@ -6,10 +6,13 @@
  * Esta configuração pode ser estendida ou substituída por módulos de camadas
  */
 
+export const DATA_VERSION = "20261207f";
+
 export const CONFIG = {
   municipio: "São Roque",
   uf: "SP",
   codigo_ibge: "3550605",
+  dataVersion: DATA_VERSION,
   center: [-23.5376, -47.1141],
   defaultZoom: 13,
   minZoom: 10,
@@ -71,7 +74,7 @@ export const CONFIG = {
 export async function loadLayersFromModules() {
   try {
     // Tenta importar camadas do diretório js/layers/
-    const layersModule = await import(`./layers/index.js?v=${Date.now()}`);
+    const layersModule = await import(`./layers/index.js?v=${DATA_VERSION}`);
     return layersModule.ALL_LAYERS || [];
   } catch (error) {
     console.log('[CONFIG] Carregamento dinâmico de camadas não disponível, usando configuração estática');

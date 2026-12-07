@@ -18,6 +18,8 @@
  * ===============================================================================
  */
 
+import { DATA_VERSION } from "../../config.js";
+
 export class SpatialLocator {
   constructor(options = {}) {
     this.cellSize = options.cellSize || 0.005; // ~500 metros por célula
@@ -40,61 +42,35 @@ export class SpatialLocator {
    */
   async init(dataSources = {}) {
     try {
-      // 1. Carregar Logradouros
-      if (dataSources.logradouros) {
-        this.logradourosGeoJson = dataSources.logradouros;
-      } else {
-        this.logradourosGeoJson = await this.fetchJson("data/logradouros_sao_roque_web.geojson");
-      }
+      const loadSrc = (provided, url) => (provided ? Promise.resolve(provided) : this.fetchJson(url));
+      const [
+        logradouros,
+        setores,
+        distritos,
+        zoneamento2006,
+        zoneamentoMinuta2026,
+        apa,
+        pedologia,
+        geologia
+      ] = await Promise.all([
+        loadSrc(dataSources.logradouros, "data/logradouros_sao_roque_web.geojson"),
+        loadSrc(dataSources.setores, "data/setores_censitarios_sao_roque_web.geojson"),
+        loadSrc(dataSources.distritos, "data/distritos_sao_roque_web.geojson"),
+        loadSrc(dataSources.zoneamento2006, "data/pmsr_zoneamento_pmd2006.geojson"),
+        loadSrc(dataSources.zoneamentoMinuta2026, "data/pmsr_zoneamento_minuta_pmd2006.geojson"),
+        loadSrc(dataSources.apa, "data/apa_itupararanga_limite_sao_roque_web.geojson"),
+        loadSrc(dataSources.pedologia, "data/pedologico_sao_roque_web.geojson"),
+        loadSrc(dataSources.geologia, "data/geologia_sao_roque_web.geojson")
+      ]);
 
-      // 2. Carregar Setores Censitários IBGE
-      if (dataSources.setores) {
-        this.setoresGeoJson = dataSources.setores;
-      } else {
-        this.setoresGeoJson = await this.fetchJson("data/setores_censitarios_sao_roque_web.geojson");
-      }
-
-      // 3. Carregar Distritos
-      if (dataSources.distritos) {
-        this.distritosGeoJson = dataSources.distritos;
-      } else {
-        this.distritosGeoJson = await this.fetchJson("data/distritos_sao_roque_web.geojson");
-      }
-
-      // 4. Carregar Zoneamento 2006 Vigente
-      if (dataSources.zoneamento2006) {
-        this.zoneamento2006GeoJson = dataSources.zoneamento2006;
-      } else {
-        this.zoneamento2006GeoJson = await this.fetchJson("data/pmsr_zoneamento_pmd2006.geojson");
-      }
-
-      // 5. Carregar Minuta Zoneamento 2026
-      if (dataSources.zoneamentoMinuta2026) {
-        this.zoneamentoMinuta2026GeoJson = dataSources.zoneamentoMinuta2026;
-      } else {
-        this.zoneamentoMinuta2026GeoJson = await this.fetchJson("data/pmsr_zoneamento_minuta_pmd2006.geojson");
-      }
-
-      // 6. Carregar APA Itupararanga
-      if (dataSources.apa) {
-        this.apaGeoJson = dataSources.apa;
-      } else {
-        this.apaGeoJson = await this.fetchJson("data/apa_itupararanga_limite_sao_roque_web.geojson");
-      }
-
-      // 7. Carregar Pedologia
-      if (dataSources.pedologia) {
-        this.pedologiaGeoJson = dataSources.pedologia;
-      } else {
-        this.pedologiaGeoJson = await this.fetchJson("data/pedologico_sao_roque_web.geojson");
-      }
-
-      // 8. Carregar Geologia
-      if (dataSources.geologia) {
-        this.geologiaGeoJson = dataSources.geologia;
-      } else {
-        this.geologiaGeoJson = await this.fetchJson("data/geologia_sao_roque_web.geojson");
-      }
+      this.logradourosGeoJson = logradouros;
+      this.setoresGeoJson = setores;
+      this.distritosGeoJson = distritos;
+      this.zoneamento2006GeoJson = zoneamento2006;
+      this.zoneamentoMinuta2026GeoJson = zoneamentoMinuta2026;
+      this.apaGeoJson = apa;
+      this.pedologiaGeoJson = pedologia;
+      this.geologiaGeoJson = geologia;
 
       // Constrói índice espacial acelerado para a malha viária
       if (this.logradourosGeoJson) {
@@ -119,7 +95,8 @@ export class SpatialLocator {
       }
     }
     if (typeof fetch !== "undefined") {
-      const resp = await fetch(`${url}?v=${Date.now()}`);
+      const sep = url.includes("?") ? "&" : "?";
+      const resp = await fetch(`${url}${sep}v=${DATA_VERSION}`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status} em ${url}`);
       return await resp.json();
     }

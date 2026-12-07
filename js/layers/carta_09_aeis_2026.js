@@ -12,7 +12,7 @@ export const carta09Aeis2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Arts. 166 a 180 da Minuta de Revisão da LC nº 40/2006 (Agosto/2026 - Revisão 05)",
   escala: "1:25.000 (Indicada)",
-  rasterUrl: "data/carta_09_aeis_mapa.png?v=20261115_transp",
+  rasterUrl: "data/carta_09_aeis_mapa.webp?v=20261115_transp",
   rasterBounds: [[-23.65394, -47.20889], [-23.41153, -46.99093]],
   url: "data/territorio_municipal_sao_roque_web.geojson",
   style: (feature) => ({

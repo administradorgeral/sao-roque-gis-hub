@@ -3,10 +3,13 @@
  * Controla a ingestão, renderização, opacidade e visibilidade de camadas oficiais
  */
 
+import { DATA_VERSION } from "../config.js";
+
 export class LayerManager {
-  constructor(map, attributeModal) {
+  constructor(map, attributeModal, canvasRenderer = null) {
     this.map = map;
     this.attributeModal = attributeModal;
+    this.canvasRenderer = canvasRenderer || (typeof L !== "undefined" && L.canvas ? L.canvas({ padding: 0.5, tolerance: 12 }) : null);
     this.legislationCatalog = null;
     this.layers = new Map(); // id -> { config, leafletLayer, data }
     this.listeners = new Set();
@@ -47,17 +50,20 @@ export class LayerManager {
     if (!entry) throw new Error(`Camada ${layerId} não encontrada no registro.`);
 
     try {
+      this.notifyListeners("loading", entry);
       let geoLayer = null;
       if (geojsonUrl) {
-        const response = await fetch(`${geojsonUrl}?v=${Date.now()}`);
+        const sep = geojsonUrl.includes("?") ? "&" : "?";
+        const response = await fetch(`${geojsonUrl}${sep}v=${DATA_VERSION}`);
         if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar ${geojsonUrl}`);
 
         const data = await response.json();
         entry.data = data;
 
-        geoLayer = L.geoJSON(data, {
+        const geoOptions = {
           style: styleFn || { color: entry.config.cor || "#2563eb", weight: 2 },
           pointToLayer: pointToLayerFn || null,
+          smoothFactor: entry.config.smoothFactor ?? 1.5,
           onEachFeature: (feature, layer) => {
             layer.on("click", (e) => {
               L.DomEvent.stopPropagation(e);
@@ -87,7 +93,11 @@ export class LayerManager {
               }
             });
           }
-        });
+        };
+        if (this.canvasRenderer) {
+          geoOptions.renderer = this.canvasRenderer;
+        }
+        geoLayer = L.geoJSON(data, geoOptions);
       }
 
       if (entry.config.rasterUrl && entry.config.rasterBounds) {
@@ -108,6 +118,7 @@ export class LayerManager {
       return entry;
     } catch (err) {
       console.error(`[LayerManager] Erro ao carregar GeoJSON da camada ${layerId}:`, err);
+      this.notifyListeners("loadError", { entry, error: err });
       throw err;
     }
   }

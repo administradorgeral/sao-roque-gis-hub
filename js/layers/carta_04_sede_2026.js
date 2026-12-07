@@ -13,7 +13,7 @@ export const carta04Sede2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Arts. 101, I, 102 a 150 e Quadros V a IX da Minuta de Revisão da LC nº 40/2006 (Agosto/2026 - Revisão 05)",
   escala: "1:12.500 (Indicada)",
-  rasterUrl: "data/carta_04_sede_mapa.png?v=20261115_transp",
+  rasterUrl: "data/carta_04_sede_mapa.webp?v=20261115_transp",
   rasterBounds: [[-23.58853, -47.18916], [-23.47295, -47.09810]],
   url: "data/distrito_sede_sao_roque.geojson",
   style: (feature) => ({

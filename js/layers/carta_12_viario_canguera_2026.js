@@ -12,7 +12,7 @@ export const carta12ViarioCanguera2026Config = {
   orgao: "Prefeitura da Estância Turística de São Roque / DPMA",
   marco_legal: "Diretrizes Viárias e de Drenagem da Minuta do Plano Diretor 2026 (Agosto/2026 - Revisão 05)",
   escala: "1:12.500 (Indicada)",
-  rasterUrl: "data/carta_12_viario_canguera_mapa.png?v=20261115_nowindrose",
+  rasterUrl: "data/carta_12_viario_canguera_mapa.webp?v=20261115_nowindrose",
   rasterBounds: [[-23.66545, -47.29555], [-23.53541, -47.14019]],
   url: "data/distrito_canguera.geojson",
   style: (feature) => ({

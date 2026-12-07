@@ -4,6 +4,8 @@
  * Gerencia o Rol de Leis, Âmbito Territorial e Metadados para Clique no Mapa
  */
 
+import { DATA_VERSION } from "../config.js";
+
 export class LegislationCatalog {
   constructor(attributeModal) {
     this.attributeModal = attributeModal;
@@ -91,7 +93,7 @@ export class LegislationCatalog {
 
   async init() {
     try {
-      const response = await fetch(`data/rol_legislacao_territorial.json?v=${Date.now()}`);
+      const response = await fetch(`data/rol_legislacao_territorial.json?v=${DATA_VERSION}`);
       if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar rol de legislação`);
       this.data = await response.json();
       console.log(`[LegislationCatalog] ${this.data.total_leis_catalogo} leis carregadas com sucesso.`);

@@ -71,6 +71,7 @@ export class LayerRegistry {
       return entry;
     }
 
+    this._setLoadingState(layerId, true);
     const styleFn = this.createStyleFunction(config);
     const loadPromise = this.layerManager
       .loadGeoJSONLayer(config.id, config.url, styleFn)
@@ -93,6 +94,7 @@ export class LayerRegistry {
       })
       .finally(() => {
         this.loadingPromises.delete(layerId);
+        this._setLoadingState(layerId, false);
       });
 
     this.loadingPromises.set(layerId, loadPromise);
@@ -213,6 +215,27 @@ export class LayerRegistry {
 
   isLoaded(layerId) {
     return this.loadedLayers.has(layerId);
+  }
+
+  _setLoadingState(layerId, isLoading) {
+    const toggle = this.toggleElements.get(layerId);
+    const card = toggle ? toggle.closest(".layer-card") : null;
+    if (card) {
+      card.classList.toggle("is-loading", Boolean(isLoading));
+      card.setAttribute("aria-busy", String(Boolean(isLoading)));
+    }
+    document.querySelectorAll(`[data-quick-layer="${layerId}"]`).forEach((chip) => {
+      chip.classList.toggle("is-loading", Boolean(isLoading));
+      chip.setAttribute("aria-busy", String(Boolean(isLoading)));
+    });
+  }
+
+  getVisibleLayers() {
+    const visible = [];
+    for (const entry of this.layerManager.layers.values()) {
+      if (entry.visible) visible.push(entry);
+    }
+    return visible;
   }
 
   getLoadedLayers() {
