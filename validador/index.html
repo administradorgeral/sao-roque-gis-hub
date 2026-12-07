@@ -10,24 +10,25 @@
   <header class="topbar">
     <div class="brand">
       <h1>Validador Legislativo Comparado — São Roque/SP</h1>
-      <p>LC nº 39/2006 × PLC nº 03/2026 &nbsp;|&nbsp; LC nº 40/2006 × PLC nº 04/2026 &nbsp;|&nbsp; Emendas 01–04/2026 &nbsp;|&nbsp; 513 AUDs (R7CJ)</p>
+      <p>LC nº 39/2006 × PLC nº 03/2026 &nbsp;|&nbsp; LC nº 40/2006 × PLC nº 04/2026 &nbsp;|&nbsp; 11 Emendas (01–07/PLC 03 + 01–04/PLC 04) &nbsp;|&nbsp; 513 AUDs</p>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <a class="btn btn-primary" href="../index.html">📱 Guia Cidadão (Mobile / Linguagem Simples)</a>
-      <a class="btn" href="../mapa.html">🗺️ Mapa Interativo GIS Hub (40 Camadas)</a>
+      <a class="btn btn-primary" href="../index.html">🏠 Portal Cidadão (Mobile)</a>
+      <a class="btn btn-outline" href="../mapa.html">🗺️ Mapa GIS Hub</a>
     </div>
     <nav class="nav-tabs">
       <button class="tab-btn active" data-tab="overview">1. Visão Geral &amp; Alertas</button>
       <button class="tab-btn" data-tab="diff">2. Quadro Comparativo</button>
       <button class="tab-btn" data-tab="revocations">3. Auditoria das 59 Revogações</button>
-      <button class="tab-btn" data-tab="annexes">4. Anexos &amp; Emendas 01–04</button>
+      <button class="tab-btn" data-tab="annexes">4. Emendas (11), Cenários &amp; Anexos</button>
       <button class="tab-btn" data-tab="graph">5. Remissões &amp; Regras</button>
       <button class="tab-btn" data-tab="concepts">6. Conceitos &amp; Efeito Cascata</button>
       <button class="tab-btn" data-tab="risks">7. Anexos, Lei Projetada &amp; Riscos</button>
       <button class="tab-btn" data-tab="brief">8. Parecer &amp; Risco Real</button>
       <button class="tab-btn" data-tab="approval">9. Condições de Aprovação</button>
-      <button class="tab-btn" data-tab="chains">10. Cadeias &amp; Artigo a Artigo</button>
+      <button class="tab-btn" data-tab="chains">10. Cadeias (7) &amp; Artigo a Artigo</button>
     </nav>
+    <div id="global-scenario-bar" class="scenario-global-bar"></div>
   </header>
 
   <main class="container">
@@ -71,6 +72,7 @@
           <option value="ALTERADO">Alterados</option>
           <option value="ALTERADO_COM_REVOGACAO_PARCIAL">Alterado + Revogação Parcial</option>
           <option value="ACRESCIDO">Acrescidos</option>
+          <option value="ACRESCIDO_POR_EMENDA">Acrescidos só por Emenda (8 novos artigos)</option>
           <option value="REVOGADO_TOTAL">Revogados Totais</option>
           <option value="REVOGADO_PARCIAL">Revogados Parciais</option>
           <option value="REATIVACAO_DE_TACHADO">Reativação de Tachado</option>
@@ -115,10 +117,22 @@
       <div id="revocations-container"></div>
     </section>
 
-    <!-- TAB 4: ANEXOS & EMENDAS -->
+    <!-- TAB 4: EMENDAS (11), CENÁRIOS & ANEXOS -->
     <section id="tab-annexes" class="tab-panel">
       <div class="card">
-        <h3>Emendas nº 01 a 04/2026 ao PLC-E nº 04/2026 (Dezembro/2026)</h3>
+        <h3>Simulador Combinado das 11 Emendas (Com/Sem Emendas · Individual e em Conjunto)</h3>
+        <div id="emendas-scenarios-simulator"></div>
+      </div>
+      <div class="card">
+        <h3>Catálogo Integral das 11 Emendas (01–07/PLC 03 e 01–04/PLC 04 · Dezembro/2026)</h3>
+        <div class="toolbar">
+          <select id="em-flt-plc">
+            <option value="ALL">Todas as 11 Emendas (PLC 03 + PLC 04)</option>
+            <option value="3">Só PLC 03/2026 (LC 39 — 7 emendas)</option>
+            <option value="4">Só PLC 04/2026 (LC 40 — 4 emendas)</option>
+          </select>
+          <input type="search" id="em-flt-search" placeholder="Filtrar por artigo, autor ou resumo..." />
+        </div>
         <div id="emendas-container"></div>
       </div>
       <div class="card">
@@ -231,10 +245,16 @@
         <div class="toolbar">
           <select id="consolid-flt-lei">
             <option value="LC40">LC 40/2006 + PLC 04 + Emendas</option>
-            <option value="LC39">LC 39/2006 + PLC 03</option>
+            <option value="LC39">LC 39/2006 + PLC 03 + Emendas</option>
           </select>
+          <select id="consolid-flt-emenda-mode" title="Alterna o bloco consolidado conforme o cenário de emendas">
+            <option value="CENARIO">Seguir Cenário Ativo de Emendas</option>
+            <option value="COM_EMENDAS">Forçar Blocos COM Todas as Emendas</option>
+            <option value="SEM_EMENDAS">Forçar Blocos SEM Emendas (Texto-Base)</option>
+          </select>
+          <label><input type="checkbox" id="consolid-flt-only-emenda" /> Só artigos alterados por Emendas</label>
           <label><input type="checkbox" id="consolid-flt-elipse" /> Somente com elipse `[...]` restaurada</label>
-          <input type="search" id="consolid-flt-search" placeholder="Buscar artigo (ex: 4, 151) ou termo..." />
+          <input type="search" id="consolid-flt-search" placeholder="Buscar artigo (ex: 4, 14-A, 36, 142, 151) ou termo..." />
         </div>
         <div id="consolid-list-container"></div>
       </div>
@@ -284,7 +304,7 @@
           <div>
             <h2 style="margin:0 0 6px;font-size:1.18rem;">Cadeias Normativas Combinadas &amp; Artigo a Artigo na Cidade</h2>
             <p style="margin:0;color:var(--muted);font-size:0.86rem;line-height:1.5;max-width:860px;">
-              Os artigos dos PLCs nº 03 e 04/2026 não operam isoladamente: cada dispositivo interage com definições do Art. 4º da LC 40, anexos urbanísticos, emendas e cláusulas de revogação. Explore primeiro as <strong>6 cadeias combinadas</strong> e depois navegue pelos <strong>357 artigos consolidados</strong> acoplados com pontos reais no <strong>Google Street View</strong>.
+              Os artigos dos PLCs nº 03 e 04/2026 não operam isoladamente: cada dispositivo interage com definições do Art. 4º da LC 40, anexos urbanísticos, as 11 emendas (01–07/PLC 03 e 01–04/PLC 04) e cláusulas de revogação. Explore primeiro as <strong>7 cadeias combinadas</strong> e depois navegue pelos <strong>365 dispositivos consolidados</strong> acoplados com pontos reais no <strong>Google Street View</strong>.
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -307,7 +327,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-top:0;">1. As 6 Cadeias Combinadas — Como os Artigos Atuam Juntos na Cidade</h3>
+        <h3 style="margin-top:0;">1. As 7 Cadeias Combinadas — Como os Artigos Atuam Juntos na Cidade</h3>
         <div id="chains-cards-grid" class="chains-grid"></div>
       </div>
 
@@ -318,7 +338,7 @@
             <p style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);">Clique em qualquer norma municipal, estadual, federal ou julgado para filtrar os artigos do Plano Diretor que colidem ou dependem dela.</p>
           </div>
           <select id="chains-flt-sphere-matrix">
-            <option value="ALL">Todas as Esferas (24 normas e julgados)</option>
+            <option value="ALL">Todas as Esferas (normas e julgados)</option>
             <option value="MUNICIPAL">Esfera Municipal (Outras Leis e Decretos de São Roque)</option>
             <option value="ESTADUAL">Esfera Estadual (CE-SP, APA Itupararanga, CONSEMA, GRAPROHAB, RMS)</option>
             <option value="FEDERAL">Esfera Federal (Estatuto da Cidade, LC 95, 6.766, Florestal, SNUC, Saneam., OIT 169)</option>
@@ -330,7 +350,7 @@
 
       <div class="card" id="chains-explorer-anchor">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
-          <h3 style="margin:0;">3. Explorador Consolidado Artigo a Artigo Interligado (357 Dispositivos)</h3>
+          <h3 style="margin:0;">3. Explorador Consolidado Artigo a Artigo Interligado (365 Dispositivos)</h3>
           <div class="sv-key-bar">
             <label for="gmaps-embed-key" style="font-size:0.78rem;color:var(--muted);">Chave opcional Maps Embed API (Google Street View embutido):</label>
             <input type="password" id="gmaps-embed-key" placeholder="Cole sua chave GCP (opcional)" autocomplete="off" />
@@ -345,13 +365,14 @@
           </select>
           <select id="chains-flt-cad">
             <option value="ALL">Todas as Cadeias (incl. sem cadeia)</option>
-            <option value="ANY_CHAIN">Somente em Cadeias Combinadas (CAD-01..06)</option>
-            <option value="CAD-01">CAD-01 — Verticalização 50–100m + Glossário</option>
-            <option value="CAD-02">CAD-02 — Corredor Maylasky × Sistema Viário</option>
+            <option value="ANY_CHAIN">Somente em Cadeias Combinadas (CAD-01..07)</option>
+            <option value="CAD-01">CAD-01 — Verticalização 50–100m + OUC/Outorga</option>
+            <option value="CAD-02">CAD-02 — Corredor SP-274 Maylasky–SJN × Viário</option>
             <option value="CAD-03">CAD-03 — Zonas Órfãs × São João Novo</option>
-            <option value="CAD-04">CAD-04 — Mananciais, ZUPA &amp; Mata da Câmara</option>
+            <option value="CAD-04">CAD-04 — Mananciais, ZUPA, APP &amp; Mata da Câmara</option>
             <option value="CAD-05">CAD-05 — Centro Adensado × Guaçu × Santa Casa</option>
-            <option value="CAD-06">CAD-06 — Governança, PPA/LDO &amp; Quilombo</option>
+            <option value="CAD-06">CAD-06 — Governança, PPA/LDO &amp; Outorga 1,5 km</option>
+            <option value="CAD-07">CAD-07 — Licenciamento/EIV (3 km) &amp; Educação PNE 2026</option>
           </select>
           <select id="chains-flt-esfera">
             <option value="ALL">Todas as Esferas Externas</option>
@@ -396,7 +417,7 @@
     </div>
   </div>
 
-  <script src="dados_app.js?v=1796658150"></script>
-  <script src="app.js?v=1796658150"></script>
+  <script src="dados_app.js?v=1796660691"></script>
+  <script src="app.js?v=1796660691"></script>
 </body>
 </html>

@@ -110,7 +110,7 @@
       "cor": "#ea580c",
       "file": "div_zoneamento_pl2026_web.geojson",
       "features": 13,
-      "size_kb": 153.5,
+      "size_kb": 153.8,
       "bbox": [
         -23.65394,
         -47.20888,
@@ -130,7 +130,7 @@
       "cor": "#15803d",
       "file": "div_mata_camara_publico_web.geojson",
       "features": 2,
-      "size_kb": 7.7,
+      "size_kb": 7.8,
       "bbox": [
         -23.53966,
         -47.12705,
@@ -140,6 +140,26 @@
       "center": [
         -23.53004,
         -47.10903
+      ]
+    },
+    {
+      "id": "div-emendas-lc39-perimetros",
+      "titulo": "Perímetros das Emendas LC 39 (EIV 3 km + ZUE OUC)",
+      "area_ha": 4835.33,
+      "destaque": "4.835,33 ha (15,8% de São Roque) em raio 3 km de EIV (Emenda 04/PLC 03) + 1.234,89 ha de ZUEs sob OUC/Mombaça (Emendas 02/03/05)",
+      "cor": "#16a34a",
+      "file": "div_emendas_lc39_perimetros_web.geojson",
+      "features": 2,
+      "size_kb": 8.5,
+      "bbox": [
+        -23.56221,
+        -47.18919,
+        -23.41376,
+        -47.06835
+      ],
+      "center": [
+        -23.50984,
+        -47.12045
       ]
     }
   ],

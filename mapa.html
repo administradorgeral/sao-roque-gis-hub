@@ -235,6 +235,31 @@
               </div>
             </div>
           </div>
+
+          <div class="layer-card" style="margin-bottom: 10px; border-left: 4px solid #16a34a;">
+            <div class="layer-card-top">
+              <div class="layer-info">
+                <div class="layer-bullet" style="background: #16a34a;"></div>
+                <div class="layer-texts">
+                  <span class="layer-name">Perímetros Emendas PLC 03 (3 km UC + OUC)</span>
+                  <span class="layer-tag">4.835,33 ha raio 3 km EIV/CONDEMA + 1.234,89 ha OUC ZUEs</span>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;">
+                    <span class="badge-audit badge-green">Emendas 02, 03, 04 e 05/PLC 03</span>
+                  </div>
+                </div>
+              </div>
+              <label class="switch" title="Alternar perímetros das Emendas ao PLC 03/2026">
+                <input type="checkbox" id="toggle-div-emendas-lc39-perimetros" aria-label="Ativar camada Perímetros das Emendas PLC 03">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="layer-controls">
+              <div class="opacity-box full-width">
+                <span class="opacity-label">Opacidade</span>
+                <input type="range" id="opacity-div-emendas-lc39-perimetros" class="opacity-range" min="0.1" max="1" step="0.05" value="0.55" aria-label="Opacidade Perímetros Emendas PLC 03">
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- Seção: Esfera Municipal (Zoneamento PMD 2006 Homologado + Minuta Técnica) -->
@@ -1738,6 +1763,7 @@
     <button class="quick-div-chip" type="button" data-quick-layer="div-pl-vs-audiencias" aria-pressed="false">📐 PL×Aud (37,9 ha)</button>
     <button class="quick-div-chip" type="button" data-quick-layer="div-zoneamento-pl2026" aria-pressed="false">🗺️ Zoneam. PL26</button>
     <button class="quick-div-chip" type="button" data-quick-layer="div-mata-camara-publico" aria-pressed="false">🌳 Mata Câmara</button>
+    <button class="quick-div-chip" type="button" data-quick-layer="div-emendas-lc39-perimetros" aria-pressed="false">⚖️ Emendas PLC03 (3km/OUC)</button>
   </div>
 
   <!-- HUD Superior de Coordenadas Flutuante -->
@@ -1773,6 +1799,6 @@
 </div>
 
 <!-- Aplicação Principal (Módulo ES6) -->
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

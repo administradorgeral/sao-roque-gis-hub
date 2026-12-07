@@ -12,6 +12,7 @@ import divRiscoCarta13Config from './div_risco_carta13.js';
 import divPlVsAudienciasConfig from './div_pl_vs_audiencias.js';
 import divZoneamentoPl2026Config from './div_zoneamento_pl2026.js';
 import divMataCamaraPublicoConfig from './div_mata_camara_publico.js';
+import divEmendasLc39PerimetrosConfig from './div_emendas_lc39_perimetros.js';
 
 // Importa todas as camadas individuais
 import territorioMunicipalConfig from './territorio_municipal.js';
@@ -55,6 +56,7 @@ export {
   divPlVsAudienciasConfig,
   divZoneamentoPl2026Config,
   divMataCamaraPublicoConfig,
+  divEmendasLc39PerimetrosConfig,
   territorioMunicipalConfig,
   distritosConfig,
   setoresCensitariosConfig,
@@ -98,6 +100,7 @@ export const ALL_LAYERS = [
   divPlVsAudienciasConfig,
   divZoneamentoPl2026Config,
   divMataCamaraPublicoConfig,
+  divEmendasLc39PerimetrosConfig,
   territorioMunicipalConfig,
   distritosConfig,
   setoresCensitariosConfig,

@@ -1,8 +1,140 @@
 (function () {
   "use strict";
 
-  const DATA = window.VALIDADOR_DATA || { pares: [], emendas: [] };
+  const DATA = window.VALIDADOR_DATA || { pares: [], emendas: [], cenarios_emendas: {} };
   const STORAGE_KEY = "validador_pd_sr_revisao_v1";
+  const CEN_DATA = DATA.cenarios_emendas || {};
+  const ALL_EMENDA_IDS = (CEN_DATA.catalogo_11_emendas || []).map((e) => e.id);
+  const activeEmendas = new Set(ALL_EMENDA_IDS);
+  let activeScenarioPresetId = "TODAS_11";
+  let blockViewOverride = "CENARIO"; // "CENARIO" | "SEM_EMENDAS" | "COM_EMENDAS"
+
+  function evaluateActiveScenario() {
+    const regras = CEN_DATA.regras_interacao || [];
+    const diag = [];
+    for (const r of regras) {
+      let ok = false;
+      if (r.condicao_tipo === "A_ON_B_OFF") ok = activeEmendas.has(r.a) && !activeEmendas.has(r.b);
+      else if (r.condicao_tipo === "XOR") ok = activeEmendas.has(r.a) !== activeEmendas.has(r.b);
+      else if (r.condicao_tipo === "ALL_ON") ok = (r.emendas || []).every((id) => activeEmendas.has(id));
+      else if (r.condicao_tipo === "IS_OFF") ok = (r.emendas || []).every((id) => !activeEmendas.has(id));
+      if (ok) diag.push(r);
+    }
+    const gabZue = activeEmendas.has("PLC04-E03") ? "50m (Alt. máx. 100m)" : "100m direto (PLC 04)";
+    const avOe = activeEmendas.has("PLC04-E03") ? "Mín. 10%" : "Mín. 2%";
+    const pneEdu = activeEmendas.has("PLC03-E06") ? "PNE 2026 (Lei 15.388) + Trava Escolas" : "PNE 2014 vencido";
+    let oucZue = "Parcial / sem trava OUC";
+    if (activeEmendas.has("PLC03-E05") && !activeEmendas.has("PLC03-E02")) {
+      oucZue = "CONFLITO Art. 68 × Art. 36";
+    } else if (activeEmendas.has("PLC03-E02") && activeEmendas.has("PLC03-E03") && activeEmendas.has("PLC03-E05")) {
+      oucZue = "Trava OUC + Outorga Mombaça (c/ Art. 38, I)";
+    }
+    let sp274 = "Sem ampliação SP-274";
+    if (activeEmendas.has("PLC03-E07") !== activeEmendas.has("PLC04-E04")) sp274 = "ANTINOMIA LC 39 × LC 40 na SP-274";
+    else if (activeEmendas.has("PLC03-E07") && activeEmendas.has("PLC04-E04")) sp274 = "Par SP-274 casado (sem Anexo VI/estudo)";
+
+    return {
+      qtd: activeEmendas.size,
+      total: ALL_EMENDA_IDS.length || (DATA.emendas || []).length,
+      criticos: diag.filter((d) => d.severidade === "CRITICO").length,
+      sinergias: diag.filter((d) => d.tipo === "SINERGIA_BLOCO").length,
+      gabZue,
+      avOe,
+      pneEdu,
+      oucZue,
+      sp274,
+      diagnosticos: diag,
+    };
+  }
+
+  function resolveConsolidatedBlock(recSem, recCom, versoesMap, emendasRelIds, modeOverride) {
+    const mode = modeOverride || "CENARIO";
+    if (mode === "SEM_EMENDAS") return { texto: recSem || "", label: "Cenário SEM Emendas (Texto-Base)", ativoPorEmenda: false };
+    if (mode === "COM_EMENDAS") {
+      return {
+        texto: recCom || recSem || "",
+        label: (emendasRelIds || []).length ? "Bloco COM Emenda(s) Aplicada(s)" : "Texto-Base (sem emenda neste artigo)",
+        ativoPorEmenda: Boolean((emendasRelIds || []).length),
+      };
+    }
+    const relIds = emendasRelIds || [];
+    const activeHere = relIds.filter((id) => activeEmendas.has(id));
+    if (!relIds.length || !activeHere.length) {
+      return {
+        texto: recSem || "",
+        label: relIds.length ? `Sem Emendas neste dispositivo (${relIds.join(", ")} desligada(s))` : "Sem emenda incidente neste dispositivo",
+        ativoPorEmenda: false,
+      };
+    }
+    if (activeHere.length === 1 && versoesMap && versoesMap[activeHere[0]]) {
+      return {
+        texto: versoesMap[activeHere[0]],
+        label: `Cenário Ativo — com ${activeHere[0]} aplicada`,
+        ativoPorEmenda: true,
+      };
+    }
+    return {
+      texto: recCom || recSem || "",
+      label: `Cenário Ativo — com ${activeHere.join(" + ")} aplicada(s)`,
+      ativoPorEmenda: true,
+    };
+  }
+
+  function applyScenarioPreset(presetId) {
+    activeScenarioPresetId = presetId;
+    activeEmendas.clear();
+    const ps = (CEN_DATA.presets_cenarios || []).find((p) => p.id === presetId);
+    if (ps) {
+      for (const id of ps.emendas_ativas_ids || []) activeEmendas.add(id);
+    } else if (presetId === "TODAS_11") {
+      for (const id of ALL_EMENDA_IDS) activeEmendas.add(id);
+    }
+    syncAllScenarioViews();
+  }
+
+  function renderGlobalScenarioBar() {
+    const bar = document.getElementById("global-scenario-bar");
+    if (!bar || !ALL_EMENDA_IDS.length) return;
+    const ev = evaluateActiveScenario();
+    const presets = [
+      { id: "SEM_EMENDAS", lbl: "Sem Emendas (0/11)" },
+      { id: "TODAS_11", lbl: "Todas (11/11)" },
+      { id: "BLOCO_PROTECAO_OUC_EDU", lbl: "Prot.+OUC+Educ. (9/11)" },
+      { id: "SO_PLC03_7", lbl: "Só PLC 03 (7)" },
+      { id: "SO_PLC04_4", lbl: "Só PLC 04 (4)" },
+    ];
+    bar.innerHTML = `
+      <div class="scenario-presets-row">
+        <span style="font-size:0.76rem;font-weight:700;color:#93c5fd;">Cenário de Emendas:</span>
+        ${presets
+          .map(
+            (p) => `<button type="button" class="scenario-preset-btn js-global-preset ${activeScenarioPresetId === p.id ? "active" : ""}" data-preset="${esc(p.id)}">${esc(p.lbl)}</button>`
+          )
+          .join("")}
+        <button type="button" class="scenario-preset-btn" id="btn-open-emendas-sim" style="border-color:rgba(59,130,246,0.5);">Personalizar 1 a 1 (${ev.qtd}/11) ▾</button>
+      </div>
+      <div class="scenario-meta-strip">
+        <span class="badge b-INFO">ZUE: ${esc(ev.gabZue)}</span>
+        <span class="badge ${ev.criticos ? "b-CRITICO" : "b-OK"}">${ev.criticos} diagnóstico(s) crítico(s)</span>
+        <span class="badge b-ALTO">${esc(ev.sp274)}</span>
+      </div>`;
+    bar.querySelectorAll(".js-global-preset").forEach((btn) => {
+      btn.addEventListener("click", () => applyScenarioPreset(btn.dataset.preset));
+    });
+    const openBtn = document.getElementById("btn-open-emendas-sim");
+    if (openBtn) openBtn.addEventListener("click", () => switchTab("annexes"));
+  }
+
+  function syncAllScenarioViews() {
+    renderGlobalScenarioBar();
+    renderDiffList();
+    if (currentSelected) selectDevice(currentSelected.lei, currentSelected.artigo);
+    renderAnnexesAndEmendas();
+    renderAnnexDiffTable();
+    renderConsolidList();
+    renderApprovalPanel();
+    if (currentChainArticle) selectChainArticle(currentChainArticle.lei, currentChainArticle.artigo);
+  }
 
   let reviews = {};
   try {
@@ -343,7 +475,11 @@
 
     const emendasHtml = (d.emendas_relacionadas || []).length
       ? d.emendas_relacionadas
-          .map((e) => `<div><span class="badge b-ALTO">Emenda ${esc(e.numero)}</span> ${esc(e.resumo)}</div>`)
+          .map((e) => {
+            const eid = e.id || e.numero;
+            const isOn = activeEmendas.has(eid);
+            return `<div style="margin-bottom:4px;"><span class="badge ${isOn ? "b-INFO" : "b-OP"}">${esc(e.numero)} · ${isOn ? "ATIVA" : "DESLIGADA"}</span> ${esc(e.resumo)}</div>`;
+          })
           .join("")
       : `<span style="color:var(--muted);">Nenhuma emenda incidente</span>`;
 
@@ -446,7 +582,15 @@
       </div>`;
     }
 
-    const consolidadoFinalTxt = d.texto_consolidado_v4 || d.resultante_simulado || "—";
+    const emIdsDev = (d.emendas_relacionadas || []).map((e) => e.id || e.numero);
+    const resolvedBlock = resolveConsolidatedBlock(
+      d.texto_consolidado_v4 || d.resultante_simulado || "—",
+      d.texto_consolidado_com_emendas || d.texto_consolidado_v4 || "—",
+      d.versoes_emendas || {},
+      emIdsDev,
+      blockViewOverride
+    );
+    const consolidadoFinalTxt = resolvedBlock.texto;
 
     document.getElementById("art-detail").innerHTML = `
       <div class="diff-nav-bar">
@@ -495,7 +639,14 @@
       ${comparativoCoreHtml}
 
       <div style="margin-top:14px;">
-        <h4 style="margin:0 0 6px;">5. Texto Resultante Consolidado Projetado (100% das elipses expandidas)</h4>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <h4 style="margin:0;">5. Bloco Consolidado da Legislação (${esc(resolvedBlock.label)})</h4>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="scenario-preset-btn js-blk-mode ${blockViewOverride === "CENARIO" ? "active" : ""}" data-mode="CENARIO">Seguir Cenário Ativo (${activeEmendas.size}/11)</button>
+            <button type="button" class="scenario-preset-btn js-blk-mode ${blockViewOverride === "SEM_EMENDAS" ? "active" : ""}" data-mode="SEM_EMENDAS">Sem Emendas (Texto-Base)</button>
+            <button type="button" class="scenario-preset-btn js-blk-mode ${blockViewOverride === "COM_EMENDAS" ? "active" : ""}" data-mode="COM_EMENDAS">Com Emenda(s) do Artigo</button>
+          </div>
+        </div>
         <div class="text-box">${esc(consolidadoFinalTxt)}</div>
       </div>
 
@@ -521,6 +672,12 @@
         selectDevice(lei, artigo);
       });
     }
+    document.querySelectorAll(".js-blk-mode").forEach((b) => {
+      b.addEventListener("click", () => {
+        blockViewOverride = b.dataset.mode;
+        selectDevice(lei, artigo);
+      });
+    });
     const prevBtn = document.getElementById("btn-prev-dev");
     if (prevBtn && prevDev) prevBtn.addEventListener("click", () => selectDevice(prevDev.lei, prevDev.artigo));
     const nextBtn = document.getElementById("btn-next-dev");
@@ -606,12 +763,101 @@
   ["rev-flt-lei", "rev-flt-issues"].forEach((id) => document.getElementById(id).addEventListener("change", renderRevocations));
   document.getElementById("rev-flt-search").addEventListener("input", renderRevocations);
 
-  // TAB 4: ANEXOS & EMENDAS
+  // TAB 4: EMENDAS (11), CENÁRIOS & ANEXOS
   function renderAnnexesAndEmendas() {
-    const emHtml = (DATA.emendas || [])
+    const simContainer = document.getElementById("emendas-scenarios-simulator");
+    const cat11 = CEN_DATA.catalogo_11_emendas || [];
+    if (simContainer && cat11.length) {
+      const ev = evaluateActiveScenario();
+      const presets = CEN_DATA.presets_cenarios || [];
+      const em3List = cat11.filter((e) => e.plc_alvo === 3);
+      const em4List = cat11.filter((e) => e.plc_alvo === 4);
+      const renderChkList = (arr, title) => `
+        <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px;">
+          <h4 style="margin:0 0 8px;font-size:0.9rem;color:#93c5fd;">${esc(title)}</h4>
+          ${arr
+            .map((e) => {
+              const checked = activeEmendas.has(e.id);
+              return `
+              <label class="emenda-check-row ${checked ? "active" : ""}">
+                <input type="checkbox" class="js-emenda-chk" value="${esc(e.id)}" ${checked ? "checked" : ""} />
+                <div>
+                  <div><strong>${esc(e.numero)}</strong> · <span class="badge ${esc(e.badge_classe || "b-INFO")}">${esc(e.orientacao_label)}</span></div>
+                  <div style="font-size:0.77rem;color:var(--muted);margin-top:2px;">Alvo: ${esc(e.lei_alvo)} (${esc((e.artigos_alvo || []).join(", "))}) — ${esc(e.resumo_simples)}</div>
+                </div>
+              </label>`;
+            })
+            .join("")}
+        </div>`;
+
+      simContainer.innerHTML = `
+        <div class="scenario-presets-row" style="margin-bottom:12px;">
+          ${presets
+            .map(
+              (p) => `<button type="button" class="scenario-preset-btn js-tab4-preset ${activeScenarioPresetId === p.id ? "active" : ""}" data-preset="${esc(p.id)}">${esc(p.titulo)}</button>`
+            )
+            .join("")}
+        </div>
+        <div class="kpi-grid" style="margin-bottom:12px;">
+          <div class="kpi-card"><div class="kpi-label">Emendas Ligadas</div><div class="kpi-val">${ev.qtd} / ${ev.total}</div><div class="kpi-sub">Individuais ou combinadas</div></div>
+          <div class="kpi-card"><div class="kpi-label">Gabarito ZUE</div><div class="kpi-val" style="font-size:1.05rem;">${esc(ev.gabZue)}</div><div class="kpi-sub">Área Verde ZUE-OE: ${esc(ev.avOe)}</div></div>
+          <div class="kpi-card"><div class="kpi-label">Educação / PNE</div><div class="kpi-val" style="font-size:1.02rem;">${esc(ev.pneEdu)}</div><div class="kpi-sub">LC 39 Art. 142</div></div>
+          <div class="kpi-card"><div class="kpi-label">OUC ZUEs &amp; SP-274</div><div class="kpi-val" style="font-size:0.95rem;">${esc(ev.oucZue)}</div><div class="kpi-sub">${esc(ev.sp274)}</div></div>
+        </div>
+        <div class="emendas-grid-2col">
+          ${renderChkList(em3List, "PLC 03/2026 — Plano Diretor (LC 39 · 7 emendas)")}
+          ${renderChkList(em4List, "PLC 04/2026 — Zoneamento/Uso do Solo (LC 40 · 4 emendas)")}
+        </div>
+        <div style="margin-top:14px;">
+          <h4 style="margin:0 0 8px;">Diagnóstico Dinâmico desta Combinação (${ev.diagnosticos.length} interações / efeitos detectados)</h4>
+          ${
+            ev.diagnosticos.length
+              ? ev.diagnosticos
+                  .map(
+                    (dg) => `
+                  <div class="scenario-diag-card sev-${esc(dg.severidade)}">
+                    <div><span class="badge b-${esc(dg.severidade)}">${esc(dg.severidade)}</span> <span class="badge b-OP">${esc(dg.id)} · ${esc(dg.tipo)}</span> <strong>${esc(dg.titulo)}</strong></div>
+                    <div style="margin-top:4px;line-height:1.45;">${esc(dg.descricao)}</div>
+                    <div style="margin-top:4px;font-size:0.79rem;color:#93c5fd;"><strong>Encaminhamento:</strong> ${esc(dg.recomendacao)}</div>
+                  </div>`
+                  )
+                  .join("")
+              : `<span class="badge b-OK">Nenhuma interação conflitante disparada nesta combinação.</span>`
+          }
+        </div>`;
+
+      simContainer.querySelectorAll(".js-tab4-preset").forEach((b) => {
+        b.addEventListener("click", () => applyScenarioPreset(b.dataset.preset));
+      });
+      simContainer.querySelectorAll(".js-emenda-chk").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          activeScenarioPresetId = "CUSTOM";
+          if (chk.checked) activeEmendas.add(chk.value);
+          else activeEmendas.delete(chk.value);
+          syncAllScenarioViews();
+        });
+      });
+    }
+
+    const fltPlc = document.getElementById("em-flt-plc") ? document.getElementById("em-flt-plc").value : "ALL";
+    const fltQ = document.getElementById("em-flt-search") ? document.getElementById("em-flt-search").value.trim().toLowerCase() : "";
+    const emList = (DATA.emendas || []).filter((em) => {
+      if (fltPlc !== "ALL" && String(em.plc_alvo) !== fltPlc) return false;
+      if (fltQ) {
+        const hay = `${em.numero} ${em.autor} ${em.lei_alvo} ${(em.artigos_alvo || []).join(" ")} ${em.resumo} ${em.texto_marcado}`.toLowerCase();
+        if (!hay.includes(fltQ)) return false;
+      }
+      return true;
+    });
+
+    const catById = Object.fromEntries((cat11 || []).map((x) => [x.id, x]));
+    const emHtml = emList
       .map((em) => {
+        const eid = em.id || em.numero;
+        const meta = catById[eid] || {};
+        const isOn = activeEmendas.has(eid);
         const alHtml = (em.alertas || [])
-          .map((a) => `<div><span class="badge b-${esc(a.severidade)}">${esc(a.severidade)}</span> <span class="badge b-OP">${esc(a.dimensao || "")}</span> ${esc(a.descricao)}</div>`)
+          .map((a) => `<div style="margin-top:4px;"><span class="badge b-${esc(a.severidade)}">${esc(a.severidade)}</span> <span class="badge b-OP">${esc(a.dimensao || "")}</span> ${esc(a.descricao)}</div>`)
           .join("");
         const tabsHtml = (em.tabelas || [])
           .map(
@@ -630,22 +876,34 @@
           )
           .join("");
         return `
-          <div class="card" style="background:var(--surface-2);">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
-              <strong>${esc(em.numero)} — ${esc(em.autor)}</strong>
+          <div class="card" style="background:var(--surface-2);border-left:4px solid ${isOn ? "#3b82f6" : "#64748b"};">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center;">
+              <div>
+                <strong>${esc(em.numero)} — ${esc(em.autor)}</strong>
+                <span class="badge b-OP">${esc(em.lei_alvo)} (${esc((em.artigos_alvo || []).join(", "))})</span>
+                <span class="badge ${isOn ? "b-INFO" : "b-OP"}">${isOn ? "Ligada no cenário" : "Desligada no cenário"}</span>
+              </div>
               <span class="badge b-OP">Protocolo ${esc(em.protocolo)}</span>
             </div>
             <p style="margin:6px 0;">${esc(em.resumo)}</p>
+            ${
+              meta.efeito_individual_sozinha
+                ? `<div style="font-size:0.81rem;background:rgba(15,23,42,0.5);border-radius:6px;padding:8px 10px;margin:6px 0;">
+                    <div><strong>Se votada sozinha:</strong> ${esc(meta.efeito_individual_sozinha)}</div>
+                    <div style="margin-top:3px;"><strong>O que resolve:</strong> ${esc(meta.o_que_resolve)} &nbsp;|&nbsp; <strong>Não resolve:</strong> ${esc(meta.o_que_nao_resolve)}</div>
+                   </div>`
+                : ""
+            }
             ${alHtml}
             <details style="margin-top:8px;">
-              <summary style="cursor:pointer;color:var(--accent);">Ver texto purificado e tabelas</summary>
+              <summary style="cursor:pointer;color:var(--accent);">Ver texto purificado, blocos normativos e tabelas</summary>
               <div class="text-box" style="margin-top:8px;">${esc(em.texto_marcado)}</div>
               ${tabsHtml}
             </details>
           </div>`;
       })
       .join("");
-    document.getElementById("emendas-container").innerHTML = emHtml;
+    document.getElementById("emendas-container").innerHTML = emHtml || `<p style="color:var(--muted);">Nenhuma emenda corresponde ao filtro.</p>`;
 
     const plc4 = DATA.pares.find((p) => p.plc === 4);
     const tabs = (plc4 && plc4.anexos_tabelas) || [];
@@ -926,6 +1184,7 @@
     const v4 = DATA.consolidacao_e_anexos || {};
     const mz = document.getElementById("anx-flt-mz").value;
     const q = document.getElementById("anx-flt-search").value.trim().toLowerCase();
+    const em3On = activeEmendas.has("PLC04-E03");
     const rows = (v4.anexos_comparados || []).filter((ap) => {
       if (mz !== "ALL" && ap.macrozona !== mz) return false;
       if (q) {
@@ -935,8 +1194,11 @@
       return true;
     });
     document.getElementById("annex-diff-container").innerHTML = `
+      <p style="margin:0 0 8px;font-size:0.82rem;color:var(--muted);">
+        Coluna em destaque conforme cenário atual: <strong>${em3On ? "Emenda 03/PLC 04 LIGADA (Gabarito 50m / Alt. máx. 100m)" : "Emenda 03/PLC 04 DESLIGADA (vale PLC 04 original: 100m direto)"}</strong>
+      </p>
       <table class="data-table">
-        <thead><tr><th>Macrozona / Anexo</th><th>Zona</th><th>Parâmetro</th><th>Vigente</th><th>PLC 04/2026</th><th>Emenda 03</th><th>Variação</th><th>Risco</th><th>Fonte / Obs.</th></tr></thead>
+        <thead><tr><th>Macrozona / Anexo</th><th>Zona</th><th>Parâmetro</th><th>Vigente</th><th style="${!em3On ? "color:#93c5fd;" : ""}">PLC 04/2026</th><th style="${em3On ? "color:#93c5fd;" : ""}">Emenda 03 (PLC 04)</th><th>Variação</th><th>Risco</th><th>Fonte / Obs.</th></tr></thead>
         <tbody>
           ${rows
             .map(
@@ -946,8 +1208,8 @@
               <td><strong>${esc(ap.zona)}</strong></td>
               <td>${esc(ap.parametro)}</td>
               <td>${esc(ap.valor_vigente)}</td>
-              <td><strong>${esc(ap.valor_plc4)}</strong></td>
-              <td>${esc(ap.valor_emenda3)}</td>
+              <td style="${!em3On ? "font-weight:700;background:rgba(59,130,246,0.08);" : ""}"><strong>${esc(ap.valor_plc4)}</strong></td>
+              <td style="${em3On ? "font-weight:700;background:rgba(59,130,246,0.08);" : ""}">${esc(ap.valor_emenda3)}</td>
               <td><strong>${esc(ap.variacao_pct)}</strong></td>
               <td><span class="badge b-${esc(ap.risco_nivel)}">${esc(ap.risco_nivel)}</span></td>
               <td style="font-size:0.78rem;"><strong>${esc(ap.fonte_vigente)}</strong><br/>${esc(ap.observacao)}</td>
@@ -1017,32 +1279,45 @@
   function renderConsolidList() {
     const v4 = DATA.consolidacao_e_anexos || {};
     const lei = document.getElementById("consolid-flt-lei").value;
+    const emModeEl = document.getElementById("consolid-flt-emenda-mode");
+    const emMode = emModeEl ? emModeEl.value : "CENARIO";
+    const onlyEmEl = document.getElementById("consolid-flt-only-emenda");
+    const onlyEm = onlyEmEl ? onlyEmEl.checked : false;
     const onlyElipse = document.getElementById("consolid-flt-elipse").checked;
     const q = document.getElementById("consolid-flt-search").value.trim().toLowerCase();
     const rows = (v4.consolidados || []).filter((c) => {
       if (c.lei !== lei) return false;
+      if (onlyEm && !(c.emendas_ids && c.emendas_ids.length)) return false;
       if (onlyElipse && !c.teve_elipse_restaurada) return false;
       if (q) {
-        const hay = `art. ${c.artigo} ${c.operacao} ${c.texto_consolidado}`.toLowerCase();
+        const hay = `art. ${c.artigo} ${c.operacao} ${c.texto_consolidado} ${c.texto_consolidado_com_emendas || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
     document.getElementById("consolid-list-container").innerHTML = rows
       .slice(0, 60)
-      .map(
-        (c) => `
-      <div style="margin-bottom:10px;border:1px solid var(--border);border-radius:6px;padding:10px;background:var(--surface-2);">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      .map((c) => {
+        const res = resolveConsolidatedBlock(
+          c.texto_consolidado,
+          c.texto_consolidado_com_emendas || c.texto_consolidado,
+          c.versoes_emendas || {},
+          c.emendas_ids || [],
+          emMode
+        );
+        return `
+      <div style="margin-bottom:10px;border:1px solid ${res.ativoPorEmenda ? "rgba(59,130,246,0.55)" : "var(--border)"};border-radius:6px;padding:10px;background:var(--surface-2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
           <strong>${esc(c.lei)} — Art. ${esc(c.artigo)}</strong>
-          <div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            ${c.emendas_ids && c.emendas_ids.length ? `<span class="badge ${res.ativoPorEmenda ? "b-INFO" : "b-OP"}">${esc(res.label)}</span>` : ""}
             ${c.teve_elipse_restaurada ? '<span class="badge b-INFO">ELIPSE [...] EXPANDIDA</span>' : ""}
             <span class="badge b-OP">${esc(c.operacao)}</span>
           </div>
         </div>
-        <div class="text-box" style="max-height:180px;">${esc(c.texto_consolidado)}</div>
-      </div>`
-      )
+        <div class="text-box" style="max-height:220px;">${esc(res.texto)}</div>
+      </div>`;
+      })
       .join("");
   }
 
@@ -1051,8 +1326,20 @@
   document.getElementById("rsk-flt-pilar").addEventListener("change", renderRiskMatrixTable);
   document.getElementById("rsk-flt-acao").addEventListener("change", renderRiskMatrixTable);
   document.getElementById("consolid-flt-lei").addEventListener("change", renderConsolidList);
+  if (document.getElementById("consolid-flt-emenda-mode")) {
+    document.getElementById("consolid-flt-emenda-mode").addEventListener("change", renderConsolidList);
+  }
+  if (document.getElementById("consolid-flt-only-emenda")) {
+    document.getElementById("consolid-flt-only-emenda").addEventListener("change", renderConsolidList);
+  }
   document.getElementById("consolid-flt-elipse").addEventListener("change", renderConsolidList);
   document.getElementById("consolid-flt-search").addEventListener("input", renderConsolidList);
+  if (document.getElementById("em-flt-plc")) {
+    document.getElementById("em-flt-plc").addEventListener("change", renderAnnexesAndEmendas);
+  }
+  if (document.getElementById("em-flt-search")) {
+    document.getElementById("em-flt-search").addEventListener("input", renderAnnexesAndEmendas);
+  }
 
   // TAB 8: PARECER FORMAL & RISCO REAL
   function buildLiveMetrics(pf) {
@@ -1450,7 +1737,7 @@
         <div>
           <h3 style="margin:0;">Cenário Validado no CIM (EPSG:31983): O Que Acontece se a Lei For Votada Hoje Assim</h3>
           <p style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);">
-            Confronto independente entre o KMZ oficial protocolado na Câmara (Zoneamentos_PL_2026.kmz), base IBGE/OSM e textos dos PLCs 03 e 04 + Emendas 01–04.
+            Confronto independente entre o KMZ oficial protocolado na Câmara (Zoneamentos_PL_2026.kmz), base IBGE/OSM e textos dos PLCs 03 e 04 + 11 Emendas (01–07/PLC 03 e 01–04/PLC 04).
           </p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1495,18 +1782,33 @@
         <thead><tr><th style="width:17%;">Categoria &amp; Esferas</th><th style="width:22%;">Dispositivo</th><th style="width:35%;">O que trava na prática</th><th style="width:26%;">Consequência Imediata</th></tr></thead>
         <tbody id="sim-impasses-tbody">
           ${impasses
-            .map(
-              (im) => `
-            <tr data-cat="${esc(im.categoria || "")}">
+            .map((im) => {
+              const cond = im.condicao_emenda || "SEMPRE";
+              let condBadge = `<span class="badge b-CRITICO">ATIVO (${activeEmendas.size}/11)</span>`;
+              let rowStyle = "";
+              if (cond.startsWith("COM_EMENDA:")) {
+                const reqs = cond.split(":")[1].split("|");
+                const isOn = reqs.some((r) => activeEmendas.has(r));
+                condBadge = isOn
+                  ? `<span class="badge b-CRITICO">ATIVADO POR EMENDA (${esc(reqs.join("/"))})</span>`
+                  : `<span class="badge b-OK">INATIVO SEM A EMENDA</span>`;
+                if (!isOn) rowStyle = "opacity:0.45;";
+              } else if (cond.includes("PLC03-E07") && !activeEmendas.has("PLC03-E07") && !activeEmendas.has("PLC04-E04")) {
+                condBadge = `<span class="badge b-OK">NÃO ATIVADO (SP-274 OFF)</span>`;
+                rowStyle = "opacity:0.45;";
+              }
+              return `
+            <tr data-cat="${esc(im.categoria || "")}" style="${rowStyle}">
               <td>
                 <div class="badge b-ALTO" style="margin-bottom:4px;">${esc(im.id)} · ${esc(im.categoria || "")}</div>
+                <div style="margin-bottom:4px;">${condBadge}</div>
                 <div style="font-size:0.75rem;color:var(--muted);">${esc(im.esferas || "")}</div>
               </td>
               <td><strong>${esc(im.dispositivo)}</strong></td>
               <td>${esc(im.o_que_acontece_na_pratica)}</td>
               <td style="color:#fecaca;">${esc(im.consequencia)}</td>
-            </tr>`
-            )
+            </tr>`;
+            })
             .join("")}
         </tbody>
       </table>
@@ -2030,8 +2332,16 @@
       </div>
 
       <div style="margin-top:14px;">
-        <h4 style="margin:0 0 6px;font-size:0.9rem;">Texto Consolidado Projetado ${a.teve_elipse_restaurada ? '<span class="badge b-INFO">[...] expandido com texto vigente</span>' : ""}</h4>
-        <div class="text-box">${esc(a.texto_consolidado)}</div>
+        ${(() => {
+          const rb = resolveConsolidatedBlock(
+            a.texto_consolidado,
+            a.texto_consolidado_com_emendas || a.texto_consolidado,
+            a.versoes_emendas || {},
+            a.emendas_ids || [],
+            "CENARIO"
+          );
+          return `<h4 style="margin:0 0 6px;font-size:0.9rem;">Bloco Consolidado (${esc(rb.label)}) ${a.teve_elipse_restaurada ? '<span class="badge b-INFO">[...] expandido</span>' : ""}</h4><div class="text-box">${esc(rb.texto)}</div>`;
+        })()}
       </div>
     `;
 
@@ -2175,6 +2485,7 @@
     });
   }
 
+  renderGlobalScenarioBar();
   renderOverview();
   renderDiffList();
   const firstList = getFilteredDevices();

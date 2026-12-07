@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Plano Diretor de São Roque — Portal Cidadão (Guia em Linguagem Simples)</title>
+  <link rel="stylesheet" href="cidadao.css" />
+</head>
+<body>
+  <header class="m-header">
+    <div class="m-header-brand">
+      <h1>Plano Diretor — São Roque</h1>
+      <p>Guia Cidadão · Linguagem Simples + Base Legal</p>
+    </div>
+    <div class="m-header-actions">
+      <button id="btn-font-toggle" class="m-icon-btn" type="button" aria-label="Alternar tamanho da letra" title="Aumentar ou reduzir letra">A+</button>
+      <button id="btn-theme-toggle" class="m-icon-btn" type="button" aria-label="Alternar tema claro e escuro" title="Claro / Escuro">🌙</button>
+      <a class="m-tech-link" href="index.html">⚖️ Técnico</a>
+    </div>
+  </header>
+
+  <main class="m-main">
+    <!-- 1. INICIO -->
+    <section id="view-home" class="m-view active" aria-labelledby="tab-btn-home">
+      <div id="home-verdict-banner" class="verdict-card"></div>
+      <div id="home-kpis" class="m-kpi-grid"></div>
+      <div id="home-scenario-strip" class="scenario-mini-bar" style="margin-top:12px;"></div>
+
+      <div class="section-head">
+        <h2>Entenda em 1 minuto (Linguagem Simples)</h2>
+        <p>Veja o resumo claro do problema e abra a gaveta jurídica só se quiser conferir as leis e páginas oficiais.</p>
+      </div>
+      <div id="home-stories" class="stack-cards"></div>
+
+      <div class="m-card" style="margin-top:16px;">
+        <h3 style="margin:0 0 8px;font-size:1.02rem;">Ver no Mapa &amp; Fontes Oficiais</h3>
+        <div class="m-cta-col">
+          <a class="m-btn m-btn-primary" href="simulador_3d_sao_roque.html" target="_blank" rel="noopener noreferrer">🗺️ Abrir Simulador 3D Animado (50m–100m) ↗</a>
+          <a class="m-btn m-btn-outline" href="storymap_cim_sao_roque.html" target="_blank" rel="noopener noreferrer">🔍 Abrir Story Map Comparativo ↗</a>
+          <a class="m-btn m-btn-outline" href="https://www.saoroque.sp.gov.br/servicos/consulta-publica-revisao-plano-diretor" target="_blank" rel="noopener noreferrer">🏛️ Portal da Consulta Pública (Prefeitura) ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEU BAIRRO -->
+    <section id="view-bairro" class="m-view" aria-labelledby="tab-btn-bairro">
+      <div class="section-head">
+        <h2>O que muda no seu bairro ou rua</h2>
+        <p>Toque em uma região ou busque por bairro, rodovia, zona ou tema (ex.: água, prédio, garagem).</p>
+      </div>
+      <div class="m-search-box">
+        <input type="search" id="bairro-search" placeholder="Buscar bairro, rua, zona ou tema..." aria-label="Buscar bairro, rua ou tema" />
+      </div>
+      <div id="bairro-chips" class="chip-scroller"></div>
+      <div id="bairro-districts-wrap" class="stack-cards"></div>
+      <div class="section-head" style="margin-top:16px;">
+        <h3>Artigos ligados ao território &amp; Street View</h3>
+        <p id="bairro-art-count"></p>
+      </div>
+      <div id="bairro-articles-list" class="stack-cards"></div>
+    </section>
+
+    <!-- 3. DIA 1 -->
+    <section id="view-travas" class="m-view" aria-labelledby="tab-btn-travas">
+      <div class="section-head">
+        <h2 id="travas-heading">Impasses Jurídicos e Operacionais no Dia 1</h2>
+        <p>O que gera insegurança na Prefeitura, nos cartórios e no licenciamento caso o texto seja aprovado sem correções (inclui travas extras ativadas por emendas).</p>
+      </div>
+      <div id="travas-scenario-banner" class="scenario-mini-bar"></div>
+      <div id="travas-cat-chips" class="chip-scroller"></div>
+      <div id="travas-list" class="stack-cards"></div>
+    </section>
+
+    <!-- 4. 8 TEMAS -->
+    <section id="view-eixos" class="m-view" aria-labelledby="tab-btn-eixos">
+      <div class="section-head">
+        <h2>Os 8 Temas da Cidade (Semáforo)</h2>
+        <p>Nenhum dos 8 temas está liberado sem correção: 2 travam a aprovação e 6 exigem estudos e garantias antes do voto.</p>
+      </div>
+      <div id="eixos-list" class="stack-cards"></div>
+      <div class="m-card" style="margin-top:14px;">
+        <h3 style="margin:0 0 6px;font-size:1rem;">Leis de São Paulo e do Brasil que incidem junto</h3>
+        <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">O Plano Diretor não manda sozinho: leis estaduais (APA Itupararanga, GRAPROHAB, CONSEMA) e federais (Estatuto da Cidade, Código Florestal, Saneamento) já bloqueiam excessos.</p>
+        <div id="eixos-multisphere-summary" class="chip-wrap"></div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <button class="m-btn m-btn-primary js-go-view" data-go-view="emendas" type="button">⚖️ Simular 11 Emendas (Com/Sem &amp; Blocos da Lei)</button>
+          <a class="m-btn m-btn-outline" href="index.html?tab=chains">Abrir Matriz Completa (26 normas) no Modo Técnico →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4B. SIMULADOR DAS 11 EMENDAS (ACESSÍVEL VIA BOTÃO) -->
+    <section id="view-emendas" class="m-view" aria-labelledby="emendas-view-title">
+      <div class="section-head">
+        <h2 id="emendas-view-title">Simulador das 11 Emendas (Com ou Sem)</h2>
+        <p>Ligue ou desligue as 7 emendas ao PLC 03 (LC 39) e as 4 ao PLC 04 (LC 40), sozinhas ou combinadas, para ver o efeito real e o texto comparado da lei.</p>
+      </div>
+      <div id="emendas-presets" class="chip-scroller"></div>
+      <div id="emendas-diagnostics" class="stack-cards" style="margin-bottom:14px;"></div>
+      <div class="section-head">
+        <h2>Cada Emenda na Prática</h2>
+        <p>Toque para ligar/desligar ou abra a gaveta jurídica para comparar o artigo sem e com a emenda.</p>
+      </div>
+      <div id="emendas-toggles" class="stack-cards"></div>
+      <div class="section-head" style="margin-top:16px;">
+        <h2>Blocos da Legislação (Sem × Com Emendas)</h2>
+        <p>Os 19 dispositivos alterados ou acrescidos diretamente pelas 11 emendas parlamentares (inclui os 8 artigos novos).</p>
+      </div>
+      <div id="emendas-blocos-wrap" class="stack-cards"></div>
+    </section>
+
+    <!-- 5. COMPARTILHAR -->
+    <section id="view-share" class="m-view" aria-labelledby="tab-btn-share">
+      <div class="section-head">
+        <h2>Compartilhar Informações Verificadas</h2>
+        <p>Escolha um resumo com dados e fontes oficiais para gerar seu card informativo (.png) ou enviar nos grupos do bairro.</p>
+      </div>
+      <div id="share-topic-chips" class="chip-scroller"></div>
+      <div class="share-preview-wrap">
+        <canvas id="share-canvas" width="1080" height="1350" aria-label="Prévia do card informativo para redes sociais"></canvas>
+      </div>
+      <div class="m-cta-col" style="margin-top:12px;">
+        <button id="btn-web-share" class="m-btn m-btn-primary" type="button">📲 Compartilhar Card Agora</button>
+        <a id="btn-wa-share" class="m-btn m-btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">💬 Enviar Texto no WhatsApp</a>
+        <div class="m-btn-row-2">
+          <button id="btn-download-png" class="m-btn m-btn-outline" type="button">⬇️ Baixar PNG</button>
+          <button id="btn-copy-text" class="m-btn m-btn-outline" type="button">📋 Copiar Texto</button>
+        </div>
+        <div id="copy-feedback" class="copy-toast" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegação principal mobile">
+    <button id="tab-btn-home" class="bnav-btn active" data-view="home" type="button">
+      <span class="bnav-ico" aria-hidden="true">🏠</span>
+      <span class="bnav-lbl">Início</span>
+    </button>
+    <button id="tab-btn-bairro" class="bnav-btn" data-view="bairro" type="button">
+      <span class="bnav-ico" aria-hidden="true">📍</span>
+      <span class="bnav-lbl">Bairro</span>
+    </button>
+    <button id="tab-btn-travas" class="bnav-btn" data-view="travas" type="button">
+      <span class="bnav-ico" aria-hidden="true">⚠️</span>
+      <span class="bnav-lbl">Dia 1</span>
+    </button>
+    <button id="tab-btn-eixos" class="bnav-btn" data-view="eixos" type="button">
+      <span class="bnav-ico" aria-hidden="true">🚦</span>
+      <span class="bnav-lbl">8 Temas</span>
+    </button>
+    <button id="tab-btn-share" class="bnav-btn" data-view="share" type="button">
+      <span class="bnav-ico" aria-hidden="true">📢</span>
+      <span class="bnav-lbl">Divulgar</span>
+    </button>
+  </nav>
+
+  <!-- Bottom Sheet de Fontes Oficiais -->
+  <div id="m-sheet-overlay" class="sheet-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="m-sheet-title">
+    <div class="sheet-card">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="m-sheet-title" style="margin:0;font-size:1.05rem;">Fontes Oficiais</h3>
+          <p id="m-sheet-sub" style="margin:3px 0 0;font-size:0.82rem;color:var(--muted);"></p>
+        </div>
+        <button id="m-sheet-close" class="m-icon-btn" type="button" aria-label="Fechar janela">✕</button>
+      </div>
+      <div id="m-sheet-body" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <script src="dados_cidadao.js?v=1796660691"></script>
+  <script src="cidadao.js?v=1796660691"></script>
+</body>
+</html>
