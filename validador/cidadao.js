@@ -144,8 +144,8 @@
       cadId: "CAD-02",
       titulo: "Ampliação industrial em Maylasky (SP-274): Emendas espelhadas PLC 03-07 e PLC 04-04 em colisão",
       resumoSimples:
-        "A Emenda 04/PLC 04 e a nova Emenda 07/PLC 03 criam a ZUCAe ao lado direito da Rod. Eng. Renê Benedito (SP-274, São João Novo–Maylasky). Votar só uma cria conflito direto entre LC 39 e LC 40; juntas, seguem sem índices no Anexo VI, sem profundidade definida e perto da Santa Casa (70 leitos SUS, UTI 91% ago/2024).",
-      ondeImpacta: "Maylasky, São João Novo, eixo da SP-274 e rede de urgência a 7,2 km da Santa Casa.",
+        "A Emenda 07/PLC 03 e a Emenda 04/PLC 04 ampliam a ZUCAe / Corredor de Maylasky para o lado direito da Rod. Eng. Renê Benedito (SP-274, trecho São João Novo–Maylasky). Votar só uma cria conflito direto entre LC 39 e LC 40; mesmo juntas, faltam índices no Anexo VI, definição da profundidade dos lotes lindeiros, estudo de tráfego na rodovia e avaliação de impacto na rede de saúde (único hospital SUS municipal, distante 7,2 km, com 70 leitos SUS e pico de 91% na UTI em ago/2024).",
+      ondeImpacta: "Maylasky, São João Novo e eixo da SP-274 (a ~7,2 km de deslocamento viário até a Santa Casa na Sede).",
       shareKey: "maylasky",
     },
     {
@@ -230,7 +230,7 @@
       titulo: "EXPANSÃO URBANA COM DÉFICIT DE SANEAMENTO",
       numero: "33% ÁGUA RURAL · 61,3% ESGOTO",
       corpo: "A área rural tem só 33% de cobertura de água (ARSESP 2025) e o atendimento de esgoto é 61,3% (51,6% coleta SNIS). A conversão rural→urbano (2.357 ha brutos; 1.424 ha líquidos) incide 1.323 ha sobre zonas ambientais do PDA.",
-      fonte: "ARSESP Ano-Base 2025, SNIS 2024, Plano de Diretrizes (p. 121) e base CIM (R7AS).",
+      fonte: "ARSESP Ano-Base 2025, SNIS 2024, Plano de Diretrizes (p. 121) e auditoria espacial CIM.",
     },
     {
       id: "garagem",
@@ -243,10 +243,10 @@
     {
       id: "maylasky",
       chip: "Maylasky",
-      titulo: "MAYLASKY: INDÚSTRIA NA SP-274 SEM ESTUDO VIÁRIO",
-      numero: "UTI 91% · 70 LEITOS SUS · 7,2 km DA SANTA CASA",
-      corpo: "Emenda 04 amplia indústrias na Rod. Renê Benedito (SP-274) sem estudo nem audiência específica enquanto o PLC 03 revoga diretrizes do Art. 126. A Santa Casa opera com 70 leitos SUS e UTI a 91% (ago/2024).",
-      fonte: "Emenda 04/2026, CNES 2082721, CEJAM 2024, FNS 03/2026 e atas comunitárias oficiais.",
+      titulo: "SP-274 (MAYLASKY–SJN): CORREDOR SEM ESTUDO VIÁRIO E SEM ÍNDICES",
+      numero: "SEM ANEXO VI · SEM LARGURA DA FAIXA · 7,2 km DA SANTA CASA",
+      corpo: "Emendas 07/PLC 03 e 04/PLC 04 ampliam a ZUCAe na SP-274 sem índices no Anexo VI, sem profundidade definida dos lotes e sem estudo viário ou audiência, enquanto o PLC 03 revoga o Art. 126. A 7,2 km do único hospital SUS (70 leitos; pico de 91% na UTI em ago/2024), o eixo exige estudos prévios.",
+      fonte: "Emendas 07/PLC 03 e 04/PLC 04, CNES 2082721, CEJAM 2024, FNS 03/2026 e atas oficiais.",
     },
     {
       id: "enchentes",
@@ -435,7 +435,7 @@
         const isLinhaReta = String(d.metodo_viario || "").includes("linha_reta");
         const distLbl = isLinhaReta
           ? "Distância em linha reta até a Santa Casa (malha desconexa)"
-          : "Distância viária até a Santa Casa";
+          : "Distância viária até a Santa Casa (único hospital SUS)";
         return `
       <div class="m-card">
         <div class="m-card-head">
@@ -805,7 +805,12 @@
     ctx.fillStyle = "#1d4ed8";
     ctx.fillRect(64, y, W - 128, 136);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 46px sans-serif";
+    let numFontPx = 46;
+    ctx.font = `bold ${numFontPx}px sans-serif`;
+    while (ctx.measureText(topic.numero).width > W - 188 && numFontPx > 30) {
+      numFontPx -= 2;
+      ctx.font = `bold ${numFontPx}px sans-serif`;
+    }
     ctx.fillText(topic.numero, 94, y + 84);
     y += 204;
 
