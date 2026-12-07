@@ -414,6 +414,7 @@
     if (ru.alteradas) parts.push(`${ru.alteradas} alt.`);
     if (ru.acrescidas) parts.push(`${ru.acrescidas} acr.`);
     if (ru.revogadas) parts.push(`${ru.revogadas} rev.`);
+    if (ru.suprimidas) parts.push(`${ru.suprimidas} supr.`);
     if (ru.conflitos) parts.push(`${ru.conflitos} confl.`);
     if (ru.mantidas_elipse) parts.push(`${ru.mantidas_elipse} elipse`);
     if (!parts.length && ru.ja_tachadas) parts.push("já tachado");
@@ -538,6 +539,7 @@
         ALTERADO: "ALTERADO",
         ACRESCIDO: "ACRESCIDO",
         REVOGADO: "REVOGADO",
+        SUPRIMIDO_POR_NOVA_REDACAO: "SUPRIMIDO P/ NOVA REDAÇÃO",
         CONFLITO: "CONFLITO ART.1º×2º",
         JA_TACHADO_VIGENTE: "JÁ TACHADO NA VIGENTE",
       };
@@ -705,17 +707,21 @@
     const btnTab10 = document.getElementById("btn-open-in-tab10");
     if (btnTab10) btnTab10.addEventListener("click", () => openArticleInChains(lei, artigo, true));
 
-    document.getElementById("btn-save-rev").addEventListener("click", () => {
-      reviews[rk] = {
-        status: document.getElementById("rev-status").value,
-        nota: document.getElementById("rev-nota").value,
-        atualizado_em: new Date().toISOString(),
-      };
-      saveReviews();
-      document.getElementById("rev-saved-msg").textContent = "Salvo!";
-      renderDiffList();
-      renderFormalBrief();
-    });
+    const btnSaveRev = document.getElementById("btn-save-rev");
+    if (btnSaveRev) {
+      btnSaveRev.addEventListener("click", () => {
+        reviews[rk] = {
+          status: document.getElementById("rev-status").value,
+          nota: document.getElementById("rev-nota").value,
+          atualizado_em: new Date().toISOString(),
+        };
+        saveReviews();
+        const savedMsg = document.getElementById("rev-saved-msg");
+        if (savedMsg) savedMsg.textContent = "Salvo!";
+        renderDiffList();
+        renderFormalBrief();
+      });
+    }
   }
 
   ["flt-lei", "flt-op", "flt-dim", "flt-only-alerts", "flt-only-auds", "flt-only-emendas"].forEach((id) => {
@@ -870,7 +876,7 @@
       return true;
     });
 
-    const catById = Object.fromEntries((cat11 || []).map((x) => [x.id, x]));
+    const catById = Object.fromEntries((catList || []).map((x) => [x.id, x]));
     const emHtml = emList
       .map((em) => {
         const eid = em.id || em.numero;

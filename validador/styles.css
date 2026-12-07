@@ -755,6 +755,7 @@ ins.diff-ins { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; text-decorat
 .unit-row-ALTERADO { background: rgba(59, 130, 246, 0.06); }
 .unit-row-ACRESCIDO { background: rgba(34, 197, 94, 0.06); }
 .unit-row-REVOGADO, .unit-row-JA_TACHADO_VIGENTE { background: rgba(239, 68, 68, 0.06); }
+.unit-row-SUPRIMIDO_POR_NOVA_REDACAO { background: rgba(249, 115, 22, 0.08); }
 .unit-row-CONFLITO { background: rgba(220, 38, 38, 0.11); }
 
 .u-badge {
@@ -770,6 +771,7 @@ ins.diff-ins { background: rgba(34, 197, 94, 0.22); color: #bbf7d0; text-decorat
 .u-ALTERADO { background: var(--accent-soft); color: #93c5fd; }
 .u-ACRESCIDO { background: var(--ok-soft); color: #86efac; }
 .u-REVOGADO, .u-JA_TACHADO_VIGENTE { background: var(--crit-soft); color: #fecaca; }
+.u-SUPRIMIDO_POR_NOVA_REDACAO { background: var(--high-soft); color: #fdba74; }
 .u-CONFLITO { background: rgba(220, 38, 38, 0.35); color: #fee2e2; }
 
 .details-struck {
