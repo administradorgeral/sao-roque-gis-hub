@@ -14,21 +14,23 @@ import { FloatingPanel } from "./modules/floating-panel.js?v=2";
 import { OpacityManager } from "./modules/opacity-manager.js";
 import { LayerRegistry } from "./modules/layer-registry.js";
 import { LegislationCatalog } from "./modules/legislation-catalog.js";
-import { SpatialCrossEngine } from "./modules/spatial-cross-engine.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
   // 1. Inicializa configuração com camadas dinâmicas
   const config = await initializeConfig();
 
   // 2. Registro da Projeção Cartográfica Oficial (SIRGAS 2000 / UTM Fuso 23S - EPSG: 31983)
+  let projWgsToUtm = null;
   if (typeof proj4 !== "undefined") {
     proj4.defs("EPSG:31983", config.proj4Def);
+    projWgsToUtm = proj4("EPSG:4326", "EPSG:31983");
   } else {
     console.error("[CRÍTICO] Proj4js não carregado. Operações métricas indisponíveis.");
   }
+  const ptIntFmt = new Intl.NumberFormat("pt-BR");
 
-  // 3. Inicialização do Motor Leaflet (Mobile-First: Canvas + tolerância tátil)
-  const canvasRenderer = L.canvas({ padding: 0.5, tolerance: 12 });
+  // 3. Inicialização do Motor Leaflet (Mobile-First: Canvas enxuto + tolerância tátil)
+  const canvasRenderer = L.canvas({ padding: 0.12, tolerance: 6 });
   const map = L.map("map", {
     center: config.center,
     zoom: config.defaultZoom,
@@ -50,10 +52,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   // OpenStreetMap ativado por padrão
   basemaps.osm.addTo(map);
 
-  // 5. Instanciação dos Módulos Desacoplados
+  // 5. Instanciação dos Módulos Desacoplados (catálogo carrega em segundo plano sem bloquear mapa)
   const attributeModal = new AttributeModal();
   const legislationCatalog = new LegislationCatalog(attributeModal);
-  await legislationCatalog.init();
+  legislationCatalog.init();
 
   const layerManager = new LayerManager(map, attributeModal, canvasRenderer);
   layerManager.setLegislationCatalog(legislationCatalog);
@@ -196,8 +198,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // 7. Motor de Topologia e Inteligência Territorial Cruzada (Lazy-Loading no primeiro clique)
-  const crossEngine = new SpatialCrossEngine();
+  // 7. Motor de Topologia e Inteligência Territorial Cruzada (Import dinâmico + Lazy-Loading no primeiro clique)
+  let crossEngine = null;
 
   function collectLoadedSpatialDataSources() {
     return {
@@ -213,9 +215,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   async function ensureCrossEngineReady() {
-    if (crossEngine.isLoaded) return true;
-    mostrarToast("Carregando inteligência territorial...");
-    return crossEngine.ensureInitialized(collectLoadedSpatialDataSources());
+    if (!crossEngine) {
+      mostrarToast("Carregando inteligência territorial...");
+      const { SpatialCrossEngine } = await import("./modules/spatial-cross-engine.js");
+      crossEngine = new SpatialCrossEngine();
+    } else if (!crossEngine.isLoaded) {
+      mostrarToast("Carregando inteligência territorial...");
+    }
+    await legislationCatalog.ensureReady();
+    if (!crossEngine.isLoaded) {
+      await crossEngine.ensureInitialized(collectLoadedSpatialDataSources());
+    }
+    return crossEngine;
   }
 
   // Registro global protegido para inspeção e testes
@@ -227,7 +238,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     floatingPanel,
     opacityManager,
     layerRegistry,
-    crossEngine,
+    getCrossEngine: () => crossEngine,
     ensureCrossEngineReady,
     CONFIG: config,
     getPinLocation: () => (pinMarker && map.hasLayer(pinMarker)) ? pinMarker.getLatLng() : null,
@@ -236,7 +247,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (pinMarker) {
         map.removeLayer(pinMarker);
         pinMarker = null;
-        atualizarCoordenadas(config.center[0], config.center[1]);
+        atualizarCoordenadas(config.center[0], config.center[1], true);
         mostrarToast("Seleção removida");
       }
     },
@@ -272,19 +283,44 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   function formatarCoordenadas(lat, lng) {
     try {
-      const utm = proj4("EPSG:4326", "EPSG:31983", [lng, lat]);
-      const utmE = Math.round(utm[0]);
-      const utmN = Math.round(utm[1]);
-      return `UTM 23S: E ${utmE.toLocaleString('pt-BR')} N ${utmN.toLocaleString('pt-BR')} | ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      if (projWgsToUtm) {
+        const utm = projWgsToUtm.forward([lng, lat]);
+        const utmE = Math.round(utm[0]);
+        const utmN = Math.round(utm[1]);
+        return `UTM 23S: E ${ptIntFmt.format(utmE)} N ${ptIntFmt.format(utmN)} | ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      }
+      return `Lat: ${lat.toFixed(5)}, Long: ${lng.toFixed(5)}`;
     } catch {
       return `Lat: ${lat.toFixed(5)}, Long: ${lng.toFixed(5)}`;
     }
   }
 
-  function atualizarCoordenadas(lat, lng) {
+  let _coordRaf = null;
+  let _lastCoordTs = 0;
+  let _pendingCoord = null;
+
+  function atualizarCoordenadas(lat, lng, immediate = false) {
     if (!coordText) return;
-    ultimaCoordTexto = formatarCoordenadas(lat, lng);
-    coordText.textContent = ultimaCoordTexto;
+    if (immediate) {
+      ultimaCoordTexto = formatarCoordenadas(lat, lng);
+      coordText.textContent = ultimaCoordTexto;
+      return;
+    }
+    _pendingCoord = [lat, lng];
+    if (_coordRaf !== null) return;
+    _coordRaf = requestAnimationFrame((ts) => {
+      _coordRaf = null;
+      if (ts - _lastCoordTs < 90 && _pendingCoord) {
+        return;
+      }
+      _lastCoordTs = ts;
+      if (_pendingCoord) {
+        const [pLat, pLng] = _pendingCoord;
+        _pendingCoord = null;
+        ultimaCoordTexto = formatarCoordenadas(pLat, pLng);
+        coordText.textContent = ultimaCoordTexto;
+      }
+    });
   }
 
   if (btnCopyCoord) {
@@ -296,7 +332,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  atualizarCoordenadas(config.center[0], config.center[1]);
+  atualizarCoordenadas(config.center[0], config.center[1], true);
 
   // 8. Ferramenta de Seleção de Local no Mapa (Pin Interativo)
   const btnSelectLocation = document.getElementById("btn-gps");
@@ -482,7 +518,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       pinMarker.on("dragend", (e) => {
         const pos = e.target.getLatLng();
-        atualizarCoordenadas(pos.lat, pos.lng);
+        atualizarCoordenadas(pos.lat, pos.lng, true);
         pinMarker.setTooltipContent("📍 <strong>Segure e arraste</strong> para analisar qualquer ponto");
         mostrarToast("📍 Ponto ajustado e analisado em todas as camadas!");
       });
@@ -490,11 +526,11 @@ document.addEventListener("DOMContentLoaded", async () => {
       pinMarker.on("click", async (e) => {
         L.DomEvent.stopPropagation(e);
         const pos = pinMarker.getLatLng();
-        atualizarCoordenadas(pos.lat, pos.lng);
+        atualizarCoordenadas(pos.lat, pos.lng, true);
 
-        await ensureCrossEngineReady();
-        if (crossEngine && typeof crossEngine.buildCrossDossierForPoint === "function") {
-          const dossier = crossEngine.buildCrossDossierForPoint(pos.lat, pos.lng, {
+        const activeCross = await ensureCrossEngineReady();
+        if (activeCross && typeof activeCross.buildCrossDossierForPoint === "function") {
+          const dossier = activeCross.buildCrossDossierForPoint(pos.lat, pos.lng, {
             zoneamentoGeoJson: layerManager.layers.get("zoneamento")?.data || layerManager.layers.get("zoneamento_lc4006")?.data,
             distritosGeoJson: layerManager.layers.get("distritos")?.data,
             apaGeoJson: layerManager.layers.get("apa_itupararanga")?.data
@@ -561,26 +597,41 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (pinMarker) {
           map.removeLayer(pinMarker);
           pinMarker = null;
-          atualizarCoordenadas(config.center[0], config.center[1]);
+          atualizarCoordenadas(config.center[0], config.center[1], true);
           mostrarToast("Seleção removida");
         }
       }
     });
   }
 
-  map.on("click", (e) => {
+  map.on("click", async (e) => {
     if (modoSelecaoAtivo) {
       posicionarPin(e.latlng.lat, e.latlng.lng);
-    } else {
-      atualizarCoordenadas(e.latlng.lat, e.latlng.lng);
+      return;
+    }
+    atualizarCoordenadas(e.latlng.lat, e.latlng.lng, true);
+    const rasterHit = layerManager.lookupRasterFeatureAt(e.latlng.lat, e.latlng.lng);
+    if (rasterHit) {
+      await legislationCatalog.ensureReady();
+      const props = rasterHit.properties || {};
+      const title = props.nome || props.nome_classe || props.classe || rasterHit.entry.config.name;
+      const zonaKey = props.zona || props.sigla || props.denominacao || props.codigo_classe || props.classe;
+      const legalContext = legislationCatalog.getZoneLegalMetadata(zonaKey);
+      if (legalContext && typeof attributeModal.showZoneLegalDetails === "function") {
+        attributeModal.showZoneLegalDetails(title, props, legalContext);
+      } else {
+        attributeModal.show(title, props);
+      }
     }
   });
 
-  map.on("mousemove", (e) => {
-    if (!modoSelecaoAtivo && !pinMarker) {
-      atualizarCoordenadas(e.latlng.lat, e.latlng.lng);
-    }
-  });
+  if (!window.matchMedia || window.matchMedia("(pointer: fine)").matches) {
+    map.on("mousemove", (e) => {
+      if (!modoSelecaoAtivo && !pinMarker) {
+        atualizarCoordenadas(e.latlng.lat, e.latlng.lng);
+      }
+    });
+  }
 
   // 9. Seletor de Basemaps
   const basemapChips = document.querySelectorAll(".basemap-chip");

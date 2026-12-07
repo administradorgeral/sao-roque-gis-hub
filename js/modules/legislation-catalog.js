@@ -91,20 +91,30 @@ export class LegislationCatalog {
     };
   }
 
-  async init() {
-    try {
-      const response = await fetch(`data/rol_legislacao_territorial.json?v=${DATA_VERSION}`);
-      if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar rol de legislação`);
-      this.data = await response.json();
-      console.log(`[LegislationCatalog] ${this.data.total_leis_catalogo} leis carregadas com sucesso.`);
-    } catch (err) {
-      console.warn("[LegislationCatalog] Falha ao carregar catálogo de leis, usando fallback:", err);
-      this.data = { leis: { municipal: [], estadual: [], federal: [] }, zonas_parametros: {} };
-    }
+  ensureReady() {
+    if (this._readyPromise) return this._readyPromise;
+    return this.init();
+  }
 
+  async init() {
+    if (this._readyPromise) return this._readyPromise;
     this.initTabs();
     this.initSearchAndFilters();
-    this.renderLaws();
+
+    this._readyPromise = (async () => {
+      try {
+        const response = await fetch(`data/rol_legislacao_territorial.json?v=${DATA_VERSION}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status} ao carregar rol de legislação`);
+        this.data = await response.json();
+        console.log(`[LegislationCatalog] ${this.data.total_leis_catalogo} leis carregadas com sucesso.`);
+      } catch (err) {
+        console.warn("[LegislationCatalog] Falha ao carregar catálogo de leis, usando fallback:", err);
+        this.data = { leis: { municipal: [], estadual: [], federal: [] }, zonas_parametros: {} };
+      }
+      this.renderLaws();
+      return this.data;
+    })();
+    return this._readyPromise;
   }
 
   initTabs() {

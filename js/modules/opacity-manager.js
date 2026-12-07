@@ -33,10 +33,17 @@ export class OpacityManager {
     // Sincroniza o valor inicial
     sliderElement.value = initialValue;
 
-    // Adiciona listener para atualizar opacidade quando o slider mudar
+    // Adiciona listener para atualizar opacidade agrupado por requestAnimationFrame
+    let rafId = null;
+    let latestValue = initialValue;
     sliderElement.addEventListener('input', (e) => {
-      const value = parseFloat(e.target.value);
-      this.setOpacity(layerId, value);
+      latestValue = parseFloat(e.target.value);
+      if (rafId === null) {
+        rafId = requestAnimationFrame(() => {
+          rafId = null;
+          this.setOpacity(layerId, latestValue);
+        });
+      }
     });
 
     // Aplica o valor inicial

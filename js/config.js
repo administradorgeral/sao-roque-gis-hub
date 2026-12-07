@@ -6,7 +6,7 @@
  * Esta configuração pode ser estendida ou substituída por módulos de camadas
  */
 
-export const DATA_VERSION = "20261207f";
+export const DATA_VERSION = "20261207g";
 
 export const CONFIG = {
   municipio: "São Roque",
@@ -28,6 +28,9 @@ export const CONFIG = {
       url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       options: {
         maxZoom: 19,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 2,
         attribution: "&copy; OpenStreetMap contributors"
       }
     },
@@ -36,6 +39,9 @@ export const CONFIG = {
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       options: {
         maxZoom: 19,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 2,
         attribution: "Esri, Maxar, Earthstar Geographics"
       }
     },
@@ -44,6 +50,9 @@ export const CONFIG = {
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
       options: {
         maxZoom: 19,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 2,
         attribution: "Esri, HERE, Garmin"
       }
     },
@@ -52,6 +61,9 @@ export const CONFIG = {
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
       options: {
         maxZoom: 19,
+        updateWhenIdle: true,
+        updateWhenZooming: false,
+        keepBuffer: 2,
         attribution: "Esri, HERE"
       }
     }
@@ -73,7 +85,14 @@ export const CONFIG = {
 // Função para carregar camadas dinamicamente
 export async function loadLayersFromModules() {
   try {
-    // Tenta importar camadas do diretório js/layers/
+    const bundle = await import(`./layers/layers-bundle.js?v=${DATA_VERSION}`);
+    if (bundle.ALL_LAYERS && bundle.ALL_LAYERS.length > 0) {
+      return bundle.ALL_LAYERS;
+    }
+  } catch (bundleErr) {
+    console.warn('[CONFIG] layers-bundle indisponível, usando fallback layers/index.js:', bundleErr);
+  }
+  try {
     const layersModule = await import(`./layers/index.js?v=${DATA_VERSION}`);
     return layersModule.ALL_LAYERS || [];
   } catch (error) {
