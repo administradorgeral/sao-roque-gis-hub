@@ -37,6 +37,42 @@ export class ModalFeatureRenderer {
     const isVia = propriedades.tipo_via || propriedades.cod_logradouro || (propriedades.denominacao && pKeys.includes("tipo_via"));
     const isSolo = propriedades.macroclasse || (propriedades.classe && pKeys.includes("textura"));
     const isGeol = propriedades.litologia || propriedades["Litologia Principal"];
+    const isDivergencia = Boolean(propriedades._isDivergencia || propriedades.explicacao_cidada);
+
+    if (isDivergencia) {
+      const areaHa = propriedades.area_ha != null ? `${Number(propriedades.area_ha).toLocaleString("pt-BR", { maximumFractionDigits: 2 })} ha` : "Área auditada CIM";
+      const lat = propriedades._click_lat;
+      const lng = propriedades._click_lng;
+      const svUrl = (typeof lat === "number" && typeof lng === "number")
+        ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`
+        : "";
+      const validadorHref = propriedades.link_validador || "validador/index.html?tab=approval";
+
+      const divCard = document.createElement("div");
+      divCard.className = "dossier-card";
+      divCard.style.borderLeft = `4px solid ${this.escapeHTML(propriedades.cor_hex || "#dc2626")}`;
+      divCard.innerHTML = `
+        <div class="dossier-card-header" style="justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <span>🚨 ${this.escapeHTML(propriedades.categoria || "Divergência Plano Diretor 2026 (CIM)")}</span>
+          <span class="dossier-badge dossier-badge-rose">${this.escapeHTML(areaHa)}</span>
+        </div>
+        <div style="font-size: 0.96rem; font-weight: 700; color: #0f172a; margin-bottom: 8px;">
+          ${this.escapeHTML(displayTitle)}
+        </div>
+        <div style="font-size: 0.84rem; line-height: 1.5; color: #1e293b; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;">
+          ${this.escapeHTML(propriedades.explicacao_cidada || "")}
+        </div>
+        ${propriedades.gabarito_pl ? `<div style="font-size: 0.78rem; margin-bottom: 6px;"><strong>Altura / Gabarito no PL:</strong> ${this.escapeHTML(propriedades.gabarito_pl)}</div>` : ""}
+        <div class="modal-subcard" style="font-size: 0.74rem; margin-bottom: 10px;">
+          <strong>Base Legal e Técnica:</strong> ${this.escapeHTML(propriedades.referencia_legal || "Auditoria CIM / PLCs 03 e 04-2026")}
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          ${svUrl ? `<a class="btn-law-modal-link" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 0.78rem;" href="${this.escapeHTML(svUrl)}" target="_blank" rel="noopener noreferrer">📍 Abrir no Google Street View ↗</a>` : ""}
+          <a class="btn-law-modal-link" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; font-size: 0.78rem; background: #1e3a8a; color: #fff; border-color: #1e3a8a;" href="${this.escapeHTML(validadorHref)}">⚖️ Ver Artigos no Estúdio Técnico →</a>
+        </div>
+      `;
+      container.appendChild(divCard);
+    }
 
     if (isObra) {
       const cod = propriedades.codigo || "SRQ-XX";
@@ -123,7 +159,7 @@ export class ModalFeatureRenderer {
     // Tabela Limpa de Atributos Cadastrais
     const filteredEntries = Object.entries(propriedades).filter(([key]) => {
       const kLower = key.toLowerCase();
-      return !["cor", "id", "style", "fid", "descricao", "justificativa"].includes(kLower) && !kLower.startsWith("fid_");
+      return !["cor", "cor_hex", "id", "style", "fid", "descricao", "justificativa", "explicacao_cidada", "link_validador", "_click_lat", "_click_lng", "_isdivergencia", "_camadatitulo"].includes(kLower) && !kLower.startsWith("fid_");
     });
 
     if (filteredEntries.length > 0) {

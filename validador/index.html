@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validador Legislativo Comparado — Plano Diretor de São Roque</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Validador Legislativo Comparado — São Roque/SP</h1>
+      <p>LC nº 39/2006 × PLC nº 03/2026 &nbsp;|&nbsp; LC nº 40/2006 × PLC nº 04/2026 &nbsp;|&nbsp; Emendas 01–04/2026 &nbsp;|&nbsp; 513 AUDs (R7CJ)</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="../index.html">📱 Guia Cidadão (Mobile / Linguagem Simples)</a>
+      <a class="btn" href="../mapa.html">🗺️ Mapa Interativo GIS Hub (40 Camadas)</a>
+    </div>
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="overview">1. Visão Geral &amp; Alertas</button>
+      <button class="tab-btn" data-tab="diff">2. Quadro Comparativo</button>
+      <button class="tab-btn" data-tab="revocations">3. Auditoria das 59 Revogações</button>
+      <button class="tab-btn" data-tab="annexes">4. Anexos &amp; Emendas 01–04</button>
+      <button class="tab-btn" data-tab="graph">5. Remissões &amp; Regras</button>
+      <button class="tab-btn" data-tab="concepts">6. Conceitos &amp; Efeito Cascata</button>
+      <button class="tab-btn" data-tab="risks">7. Anexos, Lei Projetada &amp; Riscos</button>
+      <button class="tab-btn" data-tab="brief">8. Parecer &amp; Risco Real</button>
+      <button class="tab-btn" data-tab="approval">9. Condições de Aprovação</button>
+      <button class="tab-btn" data-tab="chains">10. Cadeias &amp; Artigo a Artigo</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel active">
+      <div id="kpi-grid" class="kpi-grid"></div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Operações por Dispositivo</h3>
+          <div id="ops-chart"></div>
+        </div>
+        <div class="card">
+          <h3>Alertas por Regra — Técnica Legislativa (TL01–TL07) &amp; Conteúdo (CT01–CT03)</h3>
+          <div id="rules-chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;">Alertas Críticos e Altos (clique para abrir o dispositivo)</h3>
+          <div>
+            <button id="btn-export-review" class="btn">Exportar Revisão Humana (JSON)</button>
+            <label class="btn" style="display:inline-block;">Importar Revisão <input id="inp-import-review" type="file" accept=".json" style="display:none;" /></label>
+          </div>
+        </div>
+        <div id="critical-alerts-table"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: COMPARATIVO -->
+    <section id="tab-diff" class="tab-panel">
+      <div class="toolbar">
+        <select id="flt-lei">
+          <option value="ALL">Todas as Leis (LC 39 + LC 40)</option>
+          <option value="LC39">LC 39/2006 × PLC 03/2026</option>
+          <option value="LC40">LC 40/2006 × PLC 04/2026</option>
+        </select>
+        <select id="flt-op">
+          <option value="CHANGED">Somente Modificados / Revogados / Conflitos</option>
+          <option value="ALL">Todos os Dispositivos (incl. Mantidos)</option>
+          <option value="CONFLITO_REDACAO_X_REVOGACAO">Conflito Redação × Revogação</option>
+          <option value="ALTERADO">Alterados</option>
+          <option value="ALTERADO_COM_REVOGACAO_PARCIAL">Alterado + Revogação Parcial</option>
+          <option value="ACRESCIDO">Acrescidos</option>
+          <option value="REVOGADO_TOTAL">Revogados Totais</option>
+          <option value="REVOGADO_PARCIAL">Revogados Parciais</option>
+          <option value="REATIVACAO_DE_TACHADO">Reativação de Tachado</option>
+        </select>
+        <select id="flt-dim">
+          <option value="ALL">Todas as Dimensões</option>
+          <option value="TECNICA_LEGISLATIVA">Só Técnica Legislativa (TL01–TL07)</option>
+          <option value="CONTEUDO">Só Conteúdo (CT01–CT03)</option>
+          <option value="SEMANTICA_CONCEITOS">Só Semântica/Conceitos (SN01–SN05)</option>
+          <option value="ANEXOS_E_CONSOLIDACAO">Só Anexos/Consolidação (AN01–AN03 / TL08)</option>
+        </select>
+        <select id="flt-view-mode" title="Alterna entre o quadro uniforme por unidade (Caput/Inciso/§) e texto integral lado a lado">
+          <option value="UNIDADES">Modo Uniforme: Item a Item (Caput / Incisos / §)</option>
+          <option value="INTEGRAL">Modo Integral: Texto Completo Lado a Lado</option>
+        </select>
+        <label><input type="checkbox" id="flt-only-alerts" /> Só com Alertas</label>
+        <label><input type="checkbox" id="flt-only-auds" /> Só com AUDs</label>
+        <label><input type="checkbox" id="flt-only-emendas" /> Só com Emendas</label>
+        <label title="Alterna entre o texto purificado (sem notas editoriais/quebras de PDF) e o texto bruto extraído"><input type="checkbox" id="flt-raw-mode" /> Modo Bruto PDF (forense)</label>
+        <input type="search" id="flt-search" placeholder="Buscar artigo (ex: 80, 150-B) ou palavra-chave..." />
+        <span id="flt-count" style="font-size:0.82rem;color:var(--muted);"></span>
+      </div>
+      <div class="split-view">
+        <div id="art-list" class="art-list"></div>
+        <div id="art-detail" class="detail-pane">
+          <p style="color:var(--muted);">Selecione um dispositivo na lista à esquerda.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REVOGACOES -->
+    <section id="tab-revocations" class="tab-panel">
+      <div class="toolbar">
+        <select id="rev-flt-lei">
+          <option value="ALL">Todas (59 Revogações: PLC 03 + PLC 04)</option>
+          <option value="LC39">PLC 03/2026 (LC 39 — 15 incisos)</option>
+          <option value="LC40">PLC 04/2026 (LC 40 — 44 incisos)</option>
+        </select>
+        <label><input type="checkbox" id="rev-flt-issues" /> Apenas com problemas (indeterminado, tachado, órfão ou conflito)</label>
+        <input type="search" id="rev-flt-search" placeholder="Filtrar cláusula ou texto vigente..." />
+      </div>
+      <div id="revocations-container"></div>
+    </section>
+
+    <!-- TAB 4: ANEXOS & EMENDAS -->
+    <section id="tab-annexes" class="tab-panel">
+      <div class="card">
+        <h3>Emendas nº 01 a 04/2026 ao PLC-E nº 04/2026 (Dezembro/2026)</h3>
+        <div id="emendas-container"></div>
+      </div>
+      <div class="card">
+        <h3>Tabelas Extraídas dos Anexos do PLC nº 04/2026 (com detecção vetorial de células tachadas)</h3>
+        <div id="annex-tables-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: GRAFO & REGRAS -->
+    <section id="tab-graph" class="tab-panel">
+      <div class="card">
+        <h3>Grafo de Remissões Potencialmente Quebradas (Artigo Ativo → Artigo Revogado/Tachado)</h3>
+        <div id="remissoes-container"></div>
+      </div>
+      <div class="card">
+        <h3>Todas as Ocorrências — Técnica Legislativa (TL01–TL07) &amp; Conteúdo (CT01–CT03)</h3>
+        <div class="toolbar">
+          <select id="rule-flt-dim">
+            <option value="ALL">Todas as Dimensões</option>
+            <option value="TECNICA_LEGISLATIVA">Técnica Legislativa (TL01–TL07)</option>
+            <option value="CONTEUDO">Conteúdo (CT01–CT03)</option>
+            <option value="SEMANTICA_CONCEITOS">Semântica/Conceitos (SN01–SN05)</option>
+            <option value="ANEXOS_E_CONSOLIDACAO">Anexos/Consolidação (AN01–AN03 / TL08)</option>
+          </select>
+          <select id="rule-flt-sev">
+            <option value="ALL">Todas as Severidades</option>
+            <option value="CRITICO">CRÍTICO</option>
+            <option value="ALTO">ALTO</option>
+            <option value="MEDIO">MÉDIO</option>
+            <option value="BAIXO">BAIXO</option>
+            <option value="INFO">INFO</option>
+          </select>
+          <input type="search" id="rule-flt-search" placeholder="Filtrar regra ou descrição..." />
+        </div>
+        <div id="all-rules-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CONCEITOS & EFEITO CASCATA -->
+    <section id="tab-concepts" class="tab-panel">
+      <div id="concepts-kpi-grid" class="kpi-grid"></div>
+      <div class="card">
+        <h3>Glossário Comparado (`LC 40 Art. 4º` Vigente × PLC 04/2026 × Emenda 02/2026) &amp; Efeito Cascata</h3>
+        <div class="toolbar">
+          <select id="con-flt-status">
+            <option value="ALL">Todos os Status do Glossário</option>
+            <option value="CONCEITO_SUPRIMIDO_POR_SOBRESCRITA">Suprimidos por Sobrescrita (Crítico)</option>
+            <option value="CONCEITO_DESLOCADO_E_INCISO_SOBRESCRITO">Deslocados / Inciso Sobrescrito (Alto)</option>
+            <option value="COLISAO_EMENDA">Colisão Emenda 02/2026 (Crítico)</option>
+            <option value="CONCEITO_REDEFINIDO">Redefinidos</option>
+            <option value="CONCEITO_RENOMEADO">Renomeados</option>
+            <option value="CONCEITO_NOVO">Novos no PLC 04</option>
+            <option value="CONCEITO_MANTIDO_POR_ELIPSE">Mantidos por [...]</option>
+          </select>
+          <input type="search" id="con-flt-search" placeholder="Filtrar conceito, inciso ou definição..." />
+        </div>
+        <div id="glossary-container"></div>
+      </div>
+      <div class="card">
+        <h3>Termos Estratégicos / Órfãos × Marcos Legais Federais</h3>
+        <div id="federal-terms-container"></div>
+      </div>
+      <div class="card">
+        <h3>Coerência Inter-Leis de Siglas de Zonas (`LC 39 × LC 40 × Anexos PLC 4`)</h3>
+        <div id="siglas-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: ANEXOS, LEI PROJETADA & RISCOS -->
+    <section id="tab-risks" class="tab-panel">
+      <div id="risks-kpi-grid" class="kpi-grid"></div>
+      <div class="card">
+        <h3>Diff Paramétrico de Anexos Urbanísticos (`LC 40 Vigente × PLC 04/2026 × Emenda 03/2026`)</h3>
+        <div class="toolbar">
+          <select id="anx-flt-mz">
+            <option value="ALL">Todas as Macrozonas</option>
+            <option value="MUE">MUE (Urbanização Específica)</option>
+            <option value="MCU">MCU (Consolidação Urbana)</option>
+          </select>
+          <input type="search" id="anx-flt-search" placeholder="Filtrar zona ou parâmetro..." />
+        </div>
+        <div id="annex-diff-container"></div>
+      </div>
+      <div class="card">
+        <h3>Matriz de Risco Científico-Jurídico &amp; Constitucionalidade (TJSP / STF / LC 95)</h3>
+        <div class="toolbar">
+          <select id="rsk-flt-pilar">
+            <option value="ALL">Todos os Pilares</option>
+            <option value="TECNICA_LEGISLATIVA_LC95">Técnica Legislativa (LC 95/98)</option>
+            <option value="CONSTITUCIONALIDADE_TJSP_URBANISTICA">Constitucionalidade TJSP</option>
+            <option value="CONFORMIDADE_FEDERAL_AMBIENTAL">Conformidade Federal/Ambiental</option>
+            <option value="INTEGRIDADE_PROBATORIA_METODOLOGICA">Integridade Probatória/Metodológica</option>
+          </select>
+          <select id="rsk-flt-acao">
+            <option value="ALL">Todas as Ações</option>
+            <option value="EMENDA_SANEADORA_OBRIGATORIA">Emenda Saneadora Obrigatória</option>
+            <option value="ESTUDO_TECNICO_E_AUDIENCIA_PREVIA">Estudo Técnico &amp; Audiência Prévia</option>
+            <option value="CONFORMIDADE_LEGAL_E_AMBIENTAL">Conformidade Legal &amp; Ambiental</option>
+            <option value="CERTIFICACAO_DOCUMENTAL_E_SIG">Certificação Documental &amp; SIG</option>
+          </select>
+        </div>
+        <div id="risk-matrix-container"></div>
+      </div>
+      <div class="card">
+        <h3>Zonas Extintas / Ausentes dos Anexos Citadas Pós-Merge</h3>
+        <div id="orphan-zones-container"></div>
+      </div>
+      <div class="card">
+        <h3>Visualizador de Lei Consolidada Projetada (com expansão de elipses `[...]`)</h3>
+        <div class="toolbar">
+          <select id="consolid-flt-lei">
+            <option value="LC40">LC 40/2006 + PLC 04 + Emendas</option>
+            <option value="LC39">LC 39/2006 + PLC 03</option>
+          </select>
+          <label><input type="checkbox" id="consolid-flt-elipse" /> Somente com elipse `[...]` restaurada</label>
+          <input type="search" id="consolid-flt-search" placeholder="Buscar artigo (ex: 4, 151) ou termo..." />
+        </div>
+        <div id="consolid-list-container"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: PARECER FORMAL & RISCO REAL -->
+    <section id="tab-brief" class="tab-panel">
+      <div class="toolbar no-print">
+        <select id="brief-flt-tier">
+          <option value="ALL">Todos os Níveis de Defensabilidade Jurídica</option>
+          <option value="NIVEL_1_ALTO_RISCO_JUDICIAL_CONSTITUCIONAL">Nível 1 — Alto Risco Judicial / Constitucional (ADI TJSP / ACP)</option>
+          <option value="NIVEL_2_RISCO_OPERACIONAL_ADMINISTRATIVO_REGISTRAL">Nível 2 — Risco Operacional, Fiscal &amp; Registral</option>
+          <option value="NIVEL_3_NAO_SUSTENTA_NULIDADE_ISOLADA">Nível 3 — O que NÃO Sustenta Nulidade Isolada (Teses Frágeis)</option>
+        </select>
+        <button id="btn-print-brief" class="btn btn-primary">Imprimir / Salvar PDF do Parecer</button>
+        <button id="btn-export-brief-md" class="btn">Baixar Parecer Atualizado (.md)</button>
+      </div>
+      <article id="formal-brief-container" class="brief-doc"></article>
+    </section>
+
+    <!-- TAB 9: CONDICOES DE APROVACAO POR EIXO -->
+    <section id="tab-approval" class="tab-panel">
+      <div class="toolbar no-print">
+        <select id="approval-flt-sem">
+          <option value="ALL">Todos os Níveis do Semáforo</option>
+          <option value="IMPEDITIVO">🔴 Impeditivo (Não aprovar sem corrigir)</option>
+          <option value="CONDICIONADO">🟠 Condicionado (Exige correções/estudos)</option>
+          <option value="ATENCAO">🟡 Atenção (Exige esclarecimento prévio)</option>
+        </select>
+        <input type="search" id="approval-flt-search" placeholder="Buscar eixo, tema ou motivo..." />
+        <a class="btn btn-primary" href="simulador_3d_sao_roque.html" target="_blank" rel="noopener noreferrer">Simulador 3D Animado (CIM) ↗</a>
+        <a class="btn" href="storymap_cim_sao_roque.html" target="_blank" rel="noopener noreferrer">Story Map Comparativo (GeoLibre) ↗</a>
+        <a class="btn" href="https://www.saoroque.sp.gov.br/servicos/consulta-publica-revisao-plano-diretor" target="_blank" rel="noopener noreferrer">Portal Oficial da Consulta Pública ↗</a>
+        <button id="btn-export-approval-md" class="btn">Baixar Painel (.md)</button>
+      </div>
+      <div id="approval-header-box" class="approval-banner"></div>
+      <div class="card">
+        <div id="approval-table-container"></div>
+      </div>
+      <div class="card" id="approval-sim-container"></div>
+    </section>
+
+    <!-- TAB 10: CADEIAS COMBINADAS & ARTIGO A ARTIGO INTERLIGADO -->
+    <section id="tab-chains" class="tab-panel">
+      <div class="approval-banner">
+        <div class="approval-top-row">
+          <div>
+            <h2 style="margin:0 0 6px;font-size:1.18rem;">Cadeias Normativas Combinadas &amp; Artigo a Artigo na Cidade</h2>
+            <p style="margin:0;color:var(--muted);font-size:0.86rem;line-height:1.5;max-width:860px;">
+              Os artigos dos PLCs nº 03 e 04/2026 não operam isoladamente: cada dispositivo interage com definições do Art. 4º da LC 40, anexos urbanísticos, emendas e cláusulas de revogação. Explore primeiro as <strong>6 cadeias combinadas</strong> e depois navegue pelos <strong>357 artigos consolidados</strong> acoplados com pontos reais no <strong>Google Street View</strong>.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btn-toggle-chain-svg" class="btn">Ver / Ocultar Diagrama de Fluxo</button>
+            <button id="btn-export-chains-md" class="btn btn-primary">Baixar Relatório de Cadeias (.md)</button>
+            <button id="btn-export-chains-csv" class="btn">Baixar Artigo a Artigo (.csv)</button>
+          </div>
+        </div>
+        <div id="chains-kpi-grid" class="kpi-grid" style="margin-top:14px;margin-bottom:0;"></div>
+      </div>
+
+      <div id="chains-diagram-card" class="card" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="margin:0;">Mapa Visual das Interações Normativas (Peças → Cadeias → Impacto na Cidade)</h3>
+          <a class="btn" href="cadeias_interacao_normativa.svg" target="_blank" rel="noopener noreferrer">Abrir Diagrama SVG em Tela Cheia ↗</a>
+        </div>
+        <div class="diagram-preview">
+          <img src="cadeias_interacao_normativa.svg" alt="Diagrama das 6 Cadeias Combinadas de Interação Normativa" />
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">1. As 6 Cadeias Combinadas — Como os Artigos Atuam Juntos na Cidade</h3>
+        <div id="chains-cards-grid" class="chains-grid"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;">2. Confluência Multiesfera — Outras Leis, Resoluções &amp; Precedentes Incidentes</h3>
+            <p style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);">Clique em qualquer norma municipal, estadual, federal ou julgado para filtrar os artigos do Plano Diretor que colidem ou dependem dela.</p>
+          </div>
+          <select id="chains-flt-sphere-matrix">
+            <option value="ALL">Todas as Esferas (24 normas e julgados)</option>
+            <option value="MUNICIPAL">Esfera Municipal (Outras Leis e Decretos de São Roque)</option>
+            <option value="ESTADUAL">Esfera Estadual (CE-SP, APA Itupararanga, CONSEMA, GRAPROHAB, RMS)</option>
+            <option value="FEDERAL">Esfera Federal (Estatuto da Cidade, LC 95, 6.766, Florestal, SNUC, Saneam., OIT 169)</option>
+            <option value="JURISPRUDENCIA">Jurisprudência Vinculante (STF, STJ e ADIs TJSP)</option>
+          </select>
+        </div>
+        <div id="chains-multisphere-matrix" class="multisphere-grid"></div>
+      </div>
+
+      <div class="card" id="chains-explorer-anchor">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;">3. Explorador Consolidado Artigo a Artigo Interligado (357 Dispositivos)</h3>
+          <div class="sv-key-bar">
+            <label for="gmaps-embed-key" style="font-size:0.78rem;color:var(--muted);">Chave opcional Maps Embed API (Google Street View embutido):</label>
+            <input type="password" id="gmaps-embed-key" placeholder="Cole sua chave GCP (opcional)" autocomplete="off" />
+            <button id="btn-clear-gmaps-key" class="btn" type="button" style="padding:4px 8px;font-size:0.76rem;">Limpar</button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <select id="chains-flt-lei">
+            <option value="ALL">Todas as Leis (LC 39 + LC 40)</option>
+            <option value="LC40">LC 40/2006 (Uso, Ocupação e Parâmetros)</option>
+            <option value="LC39">LC 39/2006 (Plano Diretor Estratégico)</option>
+          </select>
+          <select id="chains-flt-cad">
+            <option value="ALL">Todas as Cadeias (incl. sem cadeia)</option>
+            <option value="ANY_CHAIN">Somente em Cadeias Combinadas (CAD-01..06)</option>
+            <option value="CAD-01">CAD-01 — Verticalização 50–100m + Glossário</option>
+            <option value="CAD-02">CAD-02 — Corredor Maylasky × Sistema Viário</option>
+            <option value="CAD-03">CAD-03 — Zonas Órfãs × São João Novo</option>
+            <option value="CAD-04">CAD-04 — Mananciais, ZUPA &amp; Mata da Câmara</option>
+            <option value="CAD-05">CAD-05 — Centro Adensado × Guaçu × Santa Casa</option>
+            <option value="CAD-06">CAD-06 — Governança, PPA/LDO &amp; Quilombo</option>
+          </select>
+          <select id="chains-flt-esfera">
+            <option value="ALL">Todas as Esferas Externas</option>
+            <option value="MUNICIPAL">Com Leis/Decretos Municipais Correlatos</option>
+            <option value="ESTADUAL">Com Normas Estaduais (CONSEMA/APA/GRAPROHAB)</option>
+            <option value="FEDERAL">Com Leis/Resoluções Federais</option>
+            <option value="JURISPRUDENCIA">Com Precedentes STF / STJ / TJSP</option>
+          </select>
+          <span id="chains-active-norm-wrap" hidden style="display:inline-flex;align-items:center;gap:6px;">
+            <span id="chains-active-norm-badge" class="badge b-ALTO"></span>
+            <button id="btn-clear-norm-filter" class="btn" type="button" style="padding:3px 8px;font-size:0.75rem;">Limpar norma ✕</button>
+          </span>
+          <label><input type="checkbox" id="chains-flt-sv" /> Só com ponto real no Street View</label>
+          <label><input type="checkbox" id="chains-flt-changed" /> Só modificados / revogados / conflitos</label>
+          <input type="search" id="chains-flt-search" placeholder="Buscar artigo, lei externa (CONSEMA/6766/LC 66), zona ou bairro..." />
+          <span id="chains-flt-count" style="font-size:0.82rem;color:var(--muted);"></span>
+        </div>
+        <div class="split-view">
+          <div id="chains-art-list" class="art-list"></div>
+          <div id="chains-art-detail" class="detail-pane">
+            <p style="color:var(--muted);">Selecione uma peça nas cadeias acima ou um artigo na lista à esquerda.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="sources-modal" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="sources-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="sources-modal-title" style="margin:0;">Fontes Oficiais do Eixo</h3>
+          <p id="sources-modal-sub" style="margin:4px 0 0;font-size:0.82rem;color:var(--muted);"></p>
+        </div>
+        <button id="sources-modal-close" class="btn" aria-label="Fechar janela">Fechar ✕</button>
+      </div>
+      <div class="toolbar" style="margin:0;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface-2);">
+        <input type="search" id="sources-modal-search" placeholder="Filtrar fonte, página ou descrição..." />
+        <span id="sources-modal-count" style="font-size:0.82rem;color:var(--muted);"></span>
+      </div>
+      <div id="sources-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="dados_app.js?v=1796638156"></script>
+  <script src="app.js?v=1796638156"></script>
+</body>
+</html>

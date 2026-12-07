@@ -1498,6 +1498,125 @@ input:focus-visible + .slider {
 }
 
 /* ==========================================================================
+   Barra Integrada Mobile-First + Faixa Rápida de Divergências CIM
+   ========================================================================== */
+.gis-hub-nav {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.90);
+  backdrop-filter: blur(10px);
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: var(--shadow-md);
+  max-width: calc(100vw - 32px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gis-hub-nav::-webkit-scrollbar { display: none; }
+
+.hub-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.hub-nav-pill:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+.hub-nav-pill.hub-nav-active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.quick-div-bar {
+  position: absolute;
+  bottom: calc(var(--safe-bottom) + 14px);
+  left: 16px;
+  right: 84px;
+  z-index: 1050;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px;
+  scrollbar-width: none;
+  pointer-events: auto;
+}
+.quick-div-bar::-webkit-scrollbar { display: none; }
+
+.quick-div-chip {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 23, 42, 0.22);
+  background: rgba(255, 255, 255, 0.95);
+  color: #0f172a;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+}
+.quick-div-chip:active { transform: scale(0.96); }
+.quick-div-chip.active {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #991b1b;
+  box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+}
+
+@media screen and (max-width: 768px) {
+  .gis-hub-nav {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
+    padding: 4px 6px;
+  }
+  .hub-nav-pill {
+    min-height: 40px;
+    font-size: 0.74rem;
+    padding: 0 10px;
+  }
+  .quick-div-bar {
+    bottom: calc(var(--safe-bottom) + 12px);
+    left: 10px;
+    right: 76px;
+  }
+  .coord-hud {
+    bottom: calc(var(--safe-bottom) + 68px);
+    left: 10px;
+    right: 76px;
+    transform: none;
+    max-width: none;
+    font-size: 0.68rem;
+  }
+  .toast-msg {
+    bottom: calc(var(--safe-bottom) + 114px);
+  }
+  .fab-btn {
+    min-width: 48px;
+    min-height: 48px;
+  }
+}
+
+/* ==========================================================================
    Marcador de Seleção Territorial (Pino Interativo Draggable)
    ========================================================================== */
 .selection-pin-marker {

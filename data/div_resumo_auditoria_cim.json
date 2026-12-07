@@ -1,0 +1,200 @@
+{
+  "fonte": "Auditoria Espacial CIM São Roque (EPSG:31983)",
+  "lgpd_status": "100% público (camadas privadas/confrontantes estritamente omitidas)",
+  "camadas": [
+    {
+      "id": "div-zonas-50-100m",
+      "titulo": "Prédios de 50m–100m fora da mancha urbana",
+      "area_ha": 1141.71,
+      "destaque": "92,5% fora da área urbanizada IBGE (de 1.234,89 ha)",
+      "cor": "#dc2626",
+      "file": "div_zonas_50_100m_fora_mancha_web.geojson",
+      "features": 2,
+      "size_kb": 7.7,
+      "bbox": [
+        -23.45148,
+        -47.18919,
+        -23.41376,
+        -47.12625
+      ],
+      "center": [
+        -23.42954,
+        -47.16397
+      ]
+    },
+    {
+      "id": "div-conversao-rural",
+      "titulo": "Conversão Rural→Urbano & Avanço sobre PDA",
+      "area_ha": 2357.43,
+      "destaque": "2.357,43 ha convertidos + 1.323,30 ha sobre áreas do PDA sem esgoto",
+      "cor": "#d97706",
+      "file": "div_conversao_rural_urbano_pda_web.geojson",
+      "features": 3,
+      "size_kb": 106.1,
+      "bbox": [
+        -23.63987,
+        -47.1903,
+        -23.43374,
+        -46.99217
+      ],
+      "center": [
+        -23.53878,
+        -47.11365
+      ]
+    },
+    {
+      "id": "div-conflito-hidrico",
+      "titulo": "Conflitos Hídricos (APP 30m & AHS)",
+      "area_ha": 918.59,
+      "destaque": "409,89 ha em APP hídrica + 508,70 ha em Área Hidromórfica Suscetível",
+      "cor": "#0284c7",
+      "file": "div_conflito_hidrico_app_web.geojson",
+      "features": 2,
+      "size_kb": 287.1,
+      "bbox": [
+        -23.63987,
+        -47.18191,
+        -23.43374,
+        -46.99215
+      ],
+      "center": [
+        -23.51261,
+        -47.09993
+      ]
+    },
+    {
+      "id": "div-risco-carta13",
+      "titulo": "Áreas de Risco (Carta XIII) & Conversão",
+      "area_ha": 746.35,
+      "destaque": "746,35 ha na Carta XIII (59,35 ha em conversão rural→urbano)",
+      "cor": "#db2777",
+      "file": "div_conflito_risco_carta13_web.geojson",
+      "features": 2,
+      "size_kb": 12.3,
+      "bbox": [
+        -23.63935,
+        -47.16761,
+        -23.41153,
+        -47.0123
+      ],
+      "center": [
+        -23.51163,
+        -47.10548
+      ]
+    },
+    {
+      "id": "div-pl-vs-audiencias",
+      "titulo": "Divergência Mapa do PL × Audiências",
+      "area_ha": 37.93,
+      "destaque": "37,93 ha de diferença externa (36,49 ha só no PL + 1,44 ha só nas audiências)",
+      "cor": "#e11d48",
+      "file": "div_diferenca_pl_vs_audiencias_web.geojson",
+      "features": 2,
+      "size_kb": 200.6,
+      "bbox": [
+        -23.65383,
+        -47.20558,
+        -23.41345,
+        -46.99093
+      ],
+      "center": [
+        -23.56082,
+        -47.09743
+      ]
+    },
+    {
+      "id": "div-zoneamento-pl2026",
+      "titulo": "Zoneamento Proposto PL 2026 (13 Zonas)",
+      "area_ha": 30699.4,
+      "destaque": "Mapa completo do KMZ protocolado na Câmara (inclui ZUPA +150% e ZUEs 50-100m)",
+      "cor": "#ea580c",
+      "file": "div_zoneamento_pl2026_web.geojson",
+      "features": 13,
+      "size_kb": 153.1,
+      "bbox": [
+        -23.65394,
+        -47.20888,
+        -23.41153,
+        -46.99093
+      ],
+      "center": [
+        -23.54898,
+        -47.10956
+      ]
+    },
+    {
+      "id": "div-mata-camara-publico",
+      "titulo": "Mata da Câmara & Amortecimento 500m (Público)",
+      "area_ha": 547.96,
+      "destaque": "120,04 ha de Parque + 427,92 ha de Zona de Amortecimento (100% público/sem LGPD)",
+      "cor": "#15803d",
+      "file": "div_mata_camara_publico_web.geojson",
+      "features": 2,
+      "size_kb": 7.7,
+      "bbox": [
+        -23.53966,
+        -47.12705,
+        -23.51939,
+        -47.09287
+      ],
+      "center": [
+        -23.53004,
+        -47.10903
+      ]
+    }
+  ],
+  "distritos": [
+    {
+      "distrito": "Canguera",
+      "setores": 43,
+      "area_total_ha": 8639.17,
+      "conversao_rural_urbano_ha": 48.98,
+      "expansao_sobre_pda_ha": 39.11,
+      "zonas_50_100m_ha": 0.0,
+      "hidrico_app_ahs_ha": 10.81,
+      "lat": -23.61401,
+      "lng": -47.12956,
+      "zoom": 14,
+      "mapa_url": "mapa.html?camada=div-zonas-50-100m,div-conversao-rural&lat=-23.61401&lng=-47.12956&z=14"
+    },
+    {
+      "distrito": "Mailasqui",
+      "setores": 27,
+      "area_total_ha": 3316.45,
+      "conversao_rural_urbano_ha": 161.15,
+      "expansao_sobre_pda_ha": 161.01,
+      "zonas_50_100m_ha": 0.0,
+      "hidrico_app_ahs_ha": 41.57,
+      "lat": -23.58018,
+      "lng": -47.0729,
+      "zoom": 14,
+      "mapa_url": "mapa.html?camada=div-zonas-50-100m,div-conversao-rural&lat=-23.58018&lng=-47.0729&z=14"
+    },
+    {
+      "distrito": "São João Novo",
+      "setores": 26,
+      "area_total_ha": 6409.34,
+      "conversao_rural_urbano_ha": 628.5,
+      "expansao_sobre_pda_ha": 603.44,
+      "zonas_50_100m_ha": 0.0,
+      "hidrico_app_ahs_ha": 155.14,
+      "lat": -23.53324,
+      "lng": -47.04691,
+      "zoom": 14,
+      "mapa_url": "mapa.html?camada=div-zonas-50-100m,div-conversao-rural&lat=-23.53324&lng=-47.04691&z=14"
+    },
+    {
+      "distrito": "São Roque",
+      "setores": 92,
+      "area_total_ha": 12336.51,
+      "conversao_rural_urbano_ha": 1518.8,
+      "expansao_sobre_pda_ha": 519.74,
+      "zonas_50_100m_ha": 124.86,
+      "hidrico_app_ahs_ha": 305.03,
+      "lat": -23.50317,
+      "lng": -47.13796,
+      "zoom": 14,
+      "mapa_url": "mapa.html?camada=div-zonas-50-100m,div-conversao-rural&lat=-23.50317&lng=-47.13796&z=14"
+    }
+  ]
+}

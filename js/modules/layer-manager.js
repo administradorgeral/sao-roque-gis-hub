@@ -61,7 +61,13 @@ export class LayerManager {
           onEachFeature: (feature, layer) => {
             layer.on("click", (e) => {
               L.DomEvent.stopPropagation(e);
-              const props = feature.properties || {};
+              const props = {
+                ...(feature.properties || {}),
+                _click_lat: e.latlng?.lat ?? null,
+                _click_lng: e.latlng?.lng ?? null,
+                _isDivergencia: Boolean(entry.config.isDivergencia),
+                _camadaTitulo: entry.config.name || ""
+              };
               let rawName = props.nome || props.denominacao || props.nome_classe || props.classe || props.local;
               if (rawName && (/^fid\b/i.test(String(rawName).trim()) || /^\d+$/.test(String(rawName).trim()))) {
                 rawName = props.denominacao || props.nome_classe || props.classe || entry.config.name;

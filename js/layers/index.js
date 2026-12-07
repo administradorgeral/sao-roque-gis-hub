@@ -4,6 +4,15 @@
  * O app.js pode importar todas as camadas ou selecionar especificamente
  */
 
+// Camadas de Divergência Plano Diretor 2026 (Auditoria CIM — LGPD Clean)
+import divZonas50100mConfig from './div_zonas_50_100m.js';
+import divConversaoRuralConfig from './div_conversao_rural.js';
+import divConflitoHidricoConfig from './div_conflito_hidrico.js';
+import divRiscoCarta13Config from './div_risco_carta13.js';
+import divPlVsAudienciasConfig from './div_pl_vs_audiencias.js';
+import divZoneamentoPl2026Config from './div_zoneamento_pl2026.js';
+import divMataCamaraPublicoConfig from './div_mata_camara_publico.js';
+
 // Importa todas as camadas individuais
 import territorioMunicipalConfig from './territorio_municipal.js';
 import distritosConfig from './distritos.js';
@@ -39,6 +48,13 @@ import carta12ViarioCanguera2026Config from './carta_12_viario_canguera_2026.js'
 import carta13ObrasPrioritarias2026Config from './carta_13_obras_prioritarias_2026.js';
 
 export { 
+  divZonas50100mConfig,
+  divConversaoRuralConfig,
+  divConflitoHidricoConfig,
+  divRiscoCarta13Config,
+  divPlVsAudienciasConfig,
+  divZoneamentoPl2026Config,
+  divMataCamaraPublicoConfig,
   territorioMunicipalConfig,
   distritosConfig,
   setoresCensitariosConfig,
@@ -75,6 +91,13 @@ export {
 
 // Array com todas as configurações de camadas
 export const ALL_LAYERS = [
+  divZonas50100mConfig,
+  divConversaoRuralConfig,
+  divConflitoHidricoConfig,
+  divRiscoCarta13Config,
+  divPlVsAudienciasConfig,
+  divZoneamentoPl2026Config,
+  divMataCamaraPublicoConfig,
   territorioMunicipalConfig,
   distritosConfig,
   setoresCensitariosConfig,

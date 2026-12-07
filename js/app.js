@@ -27,14 +27,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("[CRÍTICO] Proj4js não carregado. Operações métricas indisponíveis.");
   }
 
-  // 3. Inicialização do Motor Leaflet
+  // 3. Inicialização do Motor Leaflet (Mobile-First: Canvas + tolerância tátil)
+  const canvasRenderer = L.canvas({ padding: 0.5, tolerance: 12 });
   const map = L.map("map", {
     center: config.center,
     zoom: config.defaultZoom,
     minZoom: config.minZoom,
     maxZoom: config.maxZoom,
     zoomControl: false,
-    attributionControl: false
+    attributionControl: false,
+    preferCanvas: true,
+    renderer: canvasRenderer,
+    tapHold: true,
+    tapTolerance: 15
   });
 
   // 4. Basemaps 100% Gratuitos e sem Chave de API
@@ -100,7 +105,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         mostrarToast("Seleção removida");
       }
     },
-    findZoneAtLatLng: (lat, lng) => findZoneAtLatLng(lat, lng)
+    findZoneAtLatLng: (lat, lng) => findZoneAtLatLng(lat, lng),
+    activateLayer: async (layerId) => {
+      await layerRegistry.ensureLayerLoaded(layerId, true);
+    },
+    toggleQuickDivergence: async (layerId) => {
+      const entry = layerManager.layers.get(layerId);
+      const next = !(entry && entry.visible);
+      if (next && !layerRegistry.isLoaded(layerId)) {
+        await layerRegistry.ensureLayerLoaded(layerId, true);
+      } else {
+        layerManager.setVisible(layerId, next);
+        layerRegistry.syncToggleUI(layerId, next);
+      }
+      return next;
+    }
   };
 
   // 7. HUD Superior de Coordenadas com Recurso de Cópia
@@ -159,6 +178,65 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (intersect) inside = !inside;
     }
     return inside;
+  }
+
+  function findDivergencesAtLatLng(lat, lng) {
+    const hits = [];
+    for (const [id, entry] of layerManager.layers.entries()) {
+      if (!entry.config?.isDivergencia || !entry.data || !entry.data.features) continue;
+      for (const feat of entry.data.features) {
+        const geom = feat.geometry;
+        if (!geom) continue;
+        let matched = false;
+        if (geom.type === "Polygon") {
+          matched = isPointInRing([lng, lat], geom.coordinates[0]);
+        } else if (geom.type === "MultiPolygon") {
+          for (const poly of geom.coordinates) {
+            if (isPointInRing([lng, lat], poly[0])) {
+              matched = true;
+              break;
+            }
+          }
+        }
+        if (matched) {
+          hits.push({
+            layerId: id,
+            layerName: entry.config.name,
+            props: feat.properties || {}
+          });
+        }
+      }
+    }
+    return hits;
+  }
+
+  function injectDivergenceSummaryIntoModal(lat, lng, hits) {
+    const bodyEl = document.getElementById("modal-body");
+    if (!bodyEl) return;
+    const svUrl = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    const card = document.createElement("div");
+    card.className = "dossier-card";
+    card.style.borderLeft = hits.length > 0 ? "4px solid #dc2626" : "4px solid #2563eb";
+    card.innerHTML = `
+      <div class="dossier-card-header" style="justify-content: space-between; flex-wrap: wrap;">
+        <span>${hits.length > 0 ? "🚨 Divergências do Plano Diretor 2026 neste Ponto" : "📍 Vistoria Local do Ponto Selecionado"}</span>
+        <span class="dossier-badge ${hits.length > 0 ? "dossier-badge-rose" : "dossier-badge-blue"}">${hits.length} achado(s) CIM</span>
+      </div>
+      ${
+        hits.length > 0
+          ? hits.map((h) => `
+            <div style="margin-bottom:8px;padding:7px 9px;border-radius:6px;background:#fff1f2;border:1px solid #fecdd3;font-size:0.76rem;line-height:1.4;">
+              <strong style="color:#9f1239;">${h.props.nome || h.layerName}</strong><br/>
+              <span style="color:#334155;">${h.props.explicacao_cidada || ""}</span>
+            </div>`).join("")
+          : `<p style="font-size:0.76rem;color:#475569;margin-bottom:8px;">Ative os chips de divergência no rodapé do mapa para testar sobreposições adicionais neste ponto.</p>`
+      }
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+        <a class="btn-law-modal-link" style="min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:0.76rem;" href="${svUrl}" target="_blank" rel="noopener noreferrer">📍 Abrir Google Street View aqui ↗</a>
+        <a class="btn-law-modal-link" style="min-height:44px;display:inline-flex;align-items:center;padding:0 12px;font-size:0.76rem;background:#1e3a8a;color:#fff;border-color:#1e3a8a;" href="validador/index.html?tab=approval">⚖️ Abrir Estúdio Técnico →</a>
+      </div>
+    `;
+    bodyEl.insertBefore(card, bodyEl.firstChild);
   }
 
   function findZoneAtLatLng(lat, lng) {
@@ -251,6 +329,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           if (typeof attributeModal.showMultiLayerDossier === "function") {
             attributeModal.showMultiLayerDossier(dossier, legalContext);
+            injectDivergenceSummaryIntoModal(pos.lat, pos.lng, findDivergencesAtLatLng(pos.lat, pos.lng));
             return;
           }
         }
@@ -403,24 +482,70 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // 13. Carregar Camadas Dinamicamente usando LayerRegistry
-  // Esta abordagem permite adicionar/remover camadas sem modificar o app.js
-  console.log("[*] Iniciando carregamento dinâmico de camadas...");
-  
+  // 13. Carregar Camadas Dinamicamente usando LayerRegistry (Lazy-Loading Mobile-First)
+  console.log("[*] Iniciando carregamento sob demanda das camadas...");
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const rawCamadas = (urlParams.get("camada") || urlParams.get("camadas") || "").trim();
+  const forceVisibleIds = rawCamadas
+    ? rawCamadas.split(",").map((s) => s.trim()).filter(Boolean)
+    : null;
+
   if (config.layers && config.layers.length > 0) {
-    await layerRegistry.loadLayersFromConfig(config.layers, { 
-      autoRegisterOpacity: true 
+    await layerRegistry.loadLayersFromConfig(config.layers, {
+      autoRegisterOpacity: true,
+      forceVisibleIds
     });
-    console.log("[*] Todas as camadas carregadas com sucesso!");
+    console.log("[*] Registro de camadas concluído!");
   } else {
     console.warn("[!] Nenhuma camada configurada para carregamento.");
   }
 
-  // 13. Configurações Específicas do Projeto (Legado - pode ser movido para módulos)
-  // Estas configurações específicas podem ser mantidas aqui ou movidas para arquivos de camadas
-  
-  // Se precisar de configurações específicas para camadas existentes:
-  // Exemplo: layerRegistry.setupSpecialHandling('zoneamento_pmd2006', { ... });
+  // Conecta faixa rápida mobile-first de divergências (chips na zona do polegar)
+  document.querySelectorAll("[data-quick-layer]").forEach((chip) => {
+    const layerId = chip.getAttribute("data-quick-layer");
+    const entry = layerManager.layers.get(layerId);
+    const initialVis = Boolean(entry && entry.visible);
+    chip.classList.toggle("active", initialVis);
+    chip.setAttribute("aria-pressed", String(initialVis));
+    chip.addEventListener("click", async () => {
+      chip.disabled = true;
+      try {
+        const cur = layerManager.layers.get(layerId);
+        const wantVisible = !(cur && cur.visible);
+        if (wantVisible && !layerRegistry.isLoaded(layerId)) {
+          mostrarToast("Carregando camada CIM...");
+          await layerRegistry.ensureLayerLoaded(layerId, true);
+        } else {
+          layerManager.setVisible(layerId, wantVisible);
+          layerRegistry.syncToggleUI(layerId, wantVisible);
+        }
+      } finally {
+        chip.disabled = false;
+      }
+    });
+  });
 
-  console.log("[*] São Roque GIS Hub: Interface imersiva full-screen com painel flutuante de camadas ativa.");
+  // Mantém chips rápidos sincronizados quando usuário usa checkboxes do painel flutuante
+  layerManager.subscribe((eventName, entry) => {
+    if (eventName === "visibilityChanged" && entry && entry.config) {
+      layerRegistry.syncToggleUI(entry.config.id, entry.visible);
+    }
+  });
+
+  // Deep-link de coordenadas ou enquadramento automático da camada solicitada via URL
+  const qLat = parseFloat(urlParams.get("lat"));
+  const qLng = parseFloat(urlParams.get("lng"));
+  const qZoom = parseInt(urlParams.get("z") || urlParams.get("zoom") || "14", 10);
+  if (Number.isFinite(qLat) && Number.isFinite(qLng)) {
+    map.setView([qLat, qLng], Number.isFinite(qZoom) ? qZoom : 14, { animate: true });
+    posicionarPin(qLat, qLng);
+  } else if (forceVisibleIds && forceVisibleIds.length > 0) {
+    const targetBounds = layerManager.getBounds(forceVisibleIds[0]);
+    if (targetBounds && targetBounds.isValid && targetBounds.isValid()) {
+      map.fitBounds(targetBounds, { padding: [36, 36], maxZoom: 15 });
+    }
+  }
+
+  console.log("[*] São Roque GIS Hub: Interface imersiva full-screen Mobile-First ativa.");
 });

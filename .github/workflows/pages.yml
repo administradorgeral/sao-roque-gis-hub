@@ -31,7 +31,7 @@ jobs:
       - name: Prepare website files
         run: |
           mkdir -p _site
-          git ls-files -z index.html .nojekyll css js data dados_oficiais/legislacao |
+          git ls-files -z index.html mapa.html cidadao.html .nojekyll css js data validador dados_oficiais/legislacao |
             while IFS= read -r -d '' file; do
               case "$file" in
                 data/*.gpkg|data/*.db|data/*.txt|data/declividade_sao_roque.geojson|data/base_conhecimento_ia.json)
