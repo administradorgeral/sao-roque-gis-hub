@@ -62,8 +62,8 @@ export const divZonas50100mConfig = createDivergenceLayerConfig({
   defaultVisible: true,
   defaultOpacity: 0.72,
   weight: 2.2,
-  description: "92,5% das ZUEs Ocupação Estratégica e Desenvolvimento Econômico (Gabarito 50m na Emenda 03 / Altura máx. 100m) situam-se fora da mancha urbana consolidada IBGE (embora coincidam com a ZPDS do PDA).",
-  marcoLegal: "PLC 04/2026 Anexo I + Emenda 03/2026 + PLC 03/2026 Art. 49 + Estatuto da Cidade Art. 42-B",
+  description: "92,5% das ZUEs Ocupação Estratégica e Desenvolvimento Econômico (Gabarito 50m / Alt. máx. 100m / CA 0,9 / AV OE 10% na Emenda 03/PLC 04) situam-se fora da mancha urbana consolidada IBGE (coincidem com ZPDS do PDA). Emenda 08/PLC 03 suprime a salvaguarda PBZPA 10 km do Aeroporto Catarina no Art. 68 § 1º.",
+  marcoLegal: "PLC 04/2026 Anexo I + Emenda 03/PLC 04 + Emendas 02/03/05/08 PLC 03 + Estatuto da Cidade Art. 42-B",
   tags: ["50m_100m", "zue", "fora_mancha_ibge"],
 });
 
@@ -90,8 +90,8 @@ export const divConflitoHidricoConfig = createDivergenceLayerConfig({
   defaultVisible: false,
   defaultOpacity: 0.72,
   weight: 1.8,
-  description: "União real de 512,55 ha sem dupla contagem: 409,89 ha de APP representada e 508,70 ha de Áreas Hidrologicamente Sensíveis (AHS — PDA), com 406,04 ha sobrepostos.",
-  marcoLegal: "Código Florestal Art. 4º + PDA (LC 103/2020) + APA Itupararanga (Lei Est. 11.579/2003) + STJ Tema 1010",
+  description: "União real de 512,55 ha sem dupla contagem: 409,89 ha de APP representada e 508,70 ha de Áreas Hidrologicamente Sensíveis (AHS — PDA), com 406,04 ha sobrepostos. Emenda 01/PLC 03 restringe redução de APP em área consolidada a córregos canalizados (Art. 78 § 1º segue aberto; Lei 14.285/2021 aguarda ADI 7146/STF).",
+  marcoLegal: "Código Florestal Art. 4º + Emenda 01/PLC 03 + ADI 7146/STF + PDA (LC 103/2020) + LCE/SP 1.413/2024 (SP-ÁGUAS)",
   tags: ["app_30m", "ahs", "hidrografia", "mananciais"],
 });
 
@@ -133,7 +133,7 @@ export const divZoneamentoPl2026Config = createDivergenceLayerConfig({
   defaultVisible: false,
   defaultOpacity: 0.52,
   weight: 1.4,
-  description: "Mapa integral do zoneamento protocolado (30.699,40 ha em 13 classes): inclui ZUEs 50m–100m, ZUPA (TO 10%→25% e CA 0,2→0,5, +150%) e Macrozona Rural.",
+  description: "Mapa integral do zoneamento protocolado (30.699,40 ha em 13 classes): inclui ZUE-AI (144,94 ha, ausente da lei), ZUPA (TO 10%→25% / CA 0,2→0,5, +150%), ZUE-IT (500 m² Emenda 05/PLC 04; AV 20%), ZUE-CM (AV 30%) e Macrozona Rural (Emenda 08/PLC 03 suprime PBZPA 10 km no Art. 68 § 1º).",
   marcoLegal: "KMZ Protocolado PLCs 03 e 04/2026 + 13 Emendas (01–08/PLC 03 + 01–05/PLC 04)",
   tags: ["zoneamento_2026", "zupa", "gabarito"],
 });
@@ -148,8 +148,8 @@ export const divMataCamaraPublicoConfig = createDivergenceLayerConfig({
   defaultOpacity: 0.65,
   weight: 2.2,
   dashArray: "5, 4",
-  description: "Perímetro público da Unidade de Conservação de Proteção Integral (120,04 ha) e sua Zona de Amortecimento externa de 500m (427,92 ha). Sem dados pessoais LGPD.",
-  marcoLegal: "SNUC (Lei Fed. 9.985/2000) + Lei Mun. 2.499/1999 + Resolução CONAMA 428/2010",
+  description: "Perímetro público da Unidade de Conservação de Proteção Integral (120,04 ha) e sua Zona de Amortecimento externa de 500m (427,92 ha). Emenda 04/PLC 03 cria EIV/CONDEMA em 3 km (suprimindo certidão SABESP no Art. 15 § 2º e estendendo EIA/RIMA ao Art. 14); Emenda 05/PLC 04 reforça Planos de Manejo/órgão gestor (Art. 35 §§ 3º–7º). Sem dados LGPD.",
+  marcoLegal: "SNUC (Lei Fed. 9.985/2000) + Lei Mun. 2.499/1999 + CONAMA 428/2010 + Emendas 04 e 06/PLC 03 + Emenda 05/PLC 04",
   tags: ["mata_da_camara", "uc", "zona_amortecimento", "lgpd_clean"],
 });
 
@@ -164,8 +164,8 @@ export const divEmendasLc39PerimetrosConfig = createDivergenceLayerConfig({
   weight: 2.2,
   dashArray: "6, 4",
   description:
-    "Sobreposição territorial das Emendas ao PLC 03/2026: (1) Raio de 3 km no entorno do PNMSR Mata da Câmara (4.835,33 ha = 15,8% do município) com exigência de EIV/CONDEMA/audiência pela Emenda 04/PLC 03; e (2) ZUEs Econômica e Estratégica (1.234,89 ha) sujeitas à OUC e destinação de outorga para AEIU 7 Mombaça pelas Emendas 02, 03 e 05/PLC 03.",
-  marcoLegal: "Emendas 02, 03, 04 e 05/2026 (PLC 03/2026) + Lei Mun. 6.171/2025 + SNUC",
+    "Sobreposição territorial das Emendas ao PLC 03/2026: (1) Raio de 3 km no entorno do PNMSR Mata da Câmara (4.835,33 ha = 15,8% do município) com EIV/CONDEMA/audiência pela Emenda 04/PLC 03 (com efeito colateral no Art. 15 § 2º SABESP e Art. 14); e (2) ZUEs Econômica e Estratégica (1.234,89 ha) sujeitas à OUC e outorga AEIU 7 Mombaça (Emendas 02/03/05 PLC 03) — onde a Emenda 08/PLC 03 suprime a salvaguarda PBZPA 10 km no Art. 68 § 1º.",
+  marcoLegal: "Emendas 02, 03, 04, 05 e 08/2026 (PLC 03/2026) + Emenda 03/PLC 04 + Lei Mun. 6.171/2025 + SNUC",
   tags: ["emendas_plc03", "mata_da_camara_3km", "ouc_zues", "lgpd_clean"],
 });
 
@@ -761,14 +761,14 @@ export const zonaProtecaoAeroportuariaCatarinaConfig = {
   categoria: "Infraestrutura Aeronáutica e Servidão Federal",
   esfera: "Federal",
   orgao: "Comando da Aeronáutica (COMAER) / DECEA / ANAC",
-  marco_legal: "Lei Federal nº 7.565/86 (CBA Arts. 43-47), Lei 12.725/12 (ASA 20km), RBAC 155 (Helipontos), RBAC 161 (Ruído), ICA 11-408",
+  marco_legal: "Lei Federal nº 7.565/86 (CBA Arts. 43-47), Lei 12.725/12 (ASA 20km), RBAC 155/161, ICA 11-408 (Emenda 08/PLC 03 suprimiu PBZPA no Art. 68 § 1º LC 39)",
   escala: "1:25.000",
   url: "data/zona_protecao_aeroportuaria_catarina_web.geojson",
   defaultVisible: false,
   defaultOpacity: 0.70,
   cor: "#EA580C",
   weight: 2,
-  description: "Complexo de servidões aeronáuticas: Aeroporto Catarina (SBJH), 3 Helipontos Homologados (Vila Don Patto SWVD, Taxaquara SIZT, NÓR Hotel) e Superfície Horizontal Externa de Congonhas (SBSP 45km / TMA-SP).",
+  description: "Complexo de servidões aeronáuticas federais: Aeroporto Catarina (SBJH), 3 Helipontos Homologados (Vila Don Patto SWVD, Taxaquara SIZT, NÓR Hotel) e Congonhas (SBSP 45km / TMA-SP). Alerta: Emenda 08/PLC 03 suprimiu a salvaguarda PBZPA (10 km) no Art. 68 § 1º da LC 39, mas o CBA e a ICA 11-408 prevalecem.",
   tags: [
     "aeroporto_catarina", "sbjh", "helipontos", "vila_don_patto", "swvd", "taxaquara", "sizt", "nor_hotel",
     "congonhas", "sbsp", "tma_sp", "servidao_aeronautica", "decea", "sysaga", "anac", "gabarito", "pzph", "pbzpa", "asa_20km"
@@ -862,7 +862,7 @@ export const ahsConfig = {
   name: "Áreas Hidrologicamente Sensíveis (AHS)",
   categoria: "Recursos Hídricos e Proteção Ambiental",
   esfera: "Federal / Estadual / Municipal",
-  orgao: "Prefeitura de São Roque / DAEE / CETESB / Fundação Florestal",
+  orgao: "Prefeitura de São Roque / SP-ÁGUAS (antigo DAEE) / CETESB / Fundação Florestal",
   marco_legal: "Lei Federal nº 12.651/12 (Arts. 4º e 6º), Lei Estadual nº 9.866/97, Lei Estadual nº 11.579/03, LC nº 39/06 (Arts. 60-64)",
   escala: "1:35.000",
   url: null,

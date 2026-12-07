@@ -14,14 +14,14 @@ export const zonaProtecaoAeroportuariaCatarinaConfig = {
   categoria: "Infraestrutura Aeronáutica e Servidão Federal",
   esfera: "Federal",
   orgao: "Comando da Aeronáutica (COMAER) / DECEA / ANAC",
-  marco_legal: "Lei Federal nº 7.565/86 (CBA Arts. 43-47), Lei 12.725/12 (ASA 20km), RBAC 155 (Helipontos), RBAC 161 (Ruído), ICA 11-408",
+  marco_legal: "Lei Federal nº 7.565/86 (CBA Arts. 43-47), Lei 12.725/12 (ASA 20km), RBAC 155/161, ICA 11-408 (Emenda 08/PLC 03 suprimiu PBZPA no Art. 68 § 1º LC 39)",
   escala: "1:25.000",
   url: "data/zona_protecao_aeroportuaria_catarina_web.geojson",
   defaultVisible: false,
   defaultOpacity: 0.70,
   cor: "#EA580C",
   weight: 2,
-  description: "Complexo de servidões aeronáuticas: Aeroporto Catarina (SBJH), 3 Helipontos Homologados (Vila Don Patto SWVD, Taxaquara SIZT, NÓR Hotel) e Superfície Horizontal Externa de Congonhas (SBSP 45km / TMA-SP).",
+  description: "Complexo de servidões aeronáuticas federais: Aeroporto Catarina (SBJH), 3 Helipontos Homologados (Vila Don Patto SWVD, Taxaquara SIZT, NÓR Hotel) e Congonhas (SBSP 45km / TMA-SP). Alerta: Emenda 08/PLC 03 suprimiu a salvaguarda PBZPA (10 km) no Art. 68 § 1º da LC 39, mas o CBA e a ICA 11-408 prevalecem.",
   tags: [
     "aeroporto_catarina", "sbjh", "helipontos", "vila_don_patto", "swvd", "taxaquara", "sizt", "nor_hotel",
     "congonhas", "sbsp", "tma_sp", "servidao_aeronautica", "decea", "sysaga", "anac", "gabarito", "pzph", "pbzpa", "asa_20km"

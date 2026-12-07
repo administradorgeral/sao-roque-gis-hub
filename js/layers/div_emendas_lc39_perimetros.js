@@ -10,8 +10,8 @@ export const divEmendasLc39PerimetrosConfig = createDivergenceLayerConfig({
   weight: 2.2,
   dashArray: "6, 4",
   description:
-    "Sobreposição territorial das Emendas ao PLC 03/2026: (1) Raio de 3 km no entorno do PNMSR Mata da Câmara (4.835,33 ha = 15,8% do município) com exigência de EIV/CONDEMA/audiência pela Emenda 04/PLC 03; e (2) ZUEs Econômica e Estratégica (1.234,89 ha) sujeitas à OUC e destinação de outorga para AEIU 7 Mombaça pelas Emendas 02, 03 e 05/PLC 03.",
-  marcoLegal: "Emendas 02, 03, 04 e 05/2026 (PLC 03/2026) + Lei Mun. 6.171/2025 + SNUC",
+    "Sobreposição territorial das Emendas ao PLC 03/2026: (1) Raio de 3 km no entorno do PNMSR Mata da Câmara (4.835,33 ha = 15,8% do município) com EIV/CONDEMA/audiência pela Emenda 04/PLC 03 (com efeito colateral no Art. 15 § 2º SABESP e Art. 14); e (2) ZUEs Econômica e Estratégica (1.234,89 ha) sujeitas à OUC e outorga AEIU 7 Mombaça (Emendas 02/03/05 PLC 03) — onde a Emenda 08/PLC 03 suprime a salvaguarda PBZPA 10 km no Art. 68 § 1º.",
+  marcoLegal: "Emendas 02, 03, 04, 05 e 08/2026 (PLC 03/2026) + Emenda 03/PLC 04 + Lei Mun. 6.171/2025 + SNUC",
   tags: ["emendas_plc03", "mata_da_camara_3km", "ouc_zues", "lgpd_clean"],
 });
 

@@ -11,7 +11,7 @@ export const ahsConfig = {
   name: "Áreas Hidrologicamente Sensíveis (AHS)",
   categoria: "Recursos Hídricos e Proteção Ambiental",
   esfera: "Federal / Estadual / Municipal",
-  orgao: "Prefeitura de São Roque / DAEE / CETESB / Fundação Florestal",
+  orgao: "Prefeitura de São Roque / SP-ÁGUAS (antigo DAEE) / CETESB / Fundação Florestal",
   marco_legal: "Lei Federal nº 12.651/12 (Arts. 4º e 6º), Lei Estadual nº 9.866/97, Lei Estadual nº 11.579/03, LC nº 39/06 (Arts. 60-64)",
   escala: "1:35.000",
   url: null,

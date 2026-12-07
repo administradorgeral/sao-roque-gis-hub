@@ -6,7 +6,7 @@
  * Esta configuração pode ser estendida ou substituída por módulos de camadas
  */
 
-export const DATA_VERSION = "20261207g";
+export const DATA_VERSION = "20261207h";
 
 export const CONFIG = {
   municipio: "São Roque",

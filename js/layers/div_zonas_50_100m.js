@@ -8,8 +8,8 @@ export const divZonas50100mConfig = createDivergenceLayerConfig({
   defaultVisible: true,
   defaultOpacity: 0.72,
   weight: 2.2,
-  description: "92,5% das ZUEs Ocupação Estratégica e Desenvolvimento Econômico (Gabarito 50m na Emenda 03 / Altura máx. 100m) situam-se fora da mancha urbana consolidada IBGE (embora coincidam com a ZPDS do PDA).",
-  marcoLegal: "PLC 04/2026 Anexo I + Emenda 03/2026 + PLC 03/2026 Art. 49 + Estatuto da Cidade Art. 42-B",
+  description: "92,5% das ZUEs Ocupação Estratégica e Desenvolvimento Econômico (Gabarito 50m / Alt. máx. 100m / CA 0,9 / AV OE 10% na Emenda 03/PLC 04) situam-se fora da mancha urbana consolidada IBGE (coincidem com ZPDS do PDA). Emenda 08/PLC 03 suprime a salvaguarda PBZPA 10 km do Aeroporto Catarina no Art. 68 § 1º.",
+  marcoLegal: "PLC 04/2026 Anexo I + Emenda 03/PLC 04 + Emendas 02/03/05/08 PLC 03 + Estatuto da Cidade Art. 42-B",
   tags: ["50m_100m", "zue", "fora_mancha_ibge"],
 });
 
