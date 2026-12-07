@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Plano Diretor de São Roque — Portal Cidadão &amp; Mapas CIM</title>
-  <meta name="description" content="Sistema Cidadão do Plano Diretor de São Roque (SP): linguagem simples, 14 travas do Dia 1, Mapas de Divergências CIM, São Roque GIS Hub e Comparador Jurídico." />
+  <meta name="description" content="Sistema Cidadão do Plano Diretor de São Roque (SP): linguagem simples, impasses do Dia 1, simulador das 13 emendas, 8 Mapas de Divergências CIM, São Roque GIS Hub e Comparador Jurídico." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
-  <link rel="stylesheet" href="css/cidadao.css?v=20261207c" />
+  <link rel="stylesheet" href="css/cidadao.css?v=20261207d" />
 </head>
 <body>
   <header class="m-header">
@@ -33,7 +33,7 @@
         <div class="m-cta-col">
           <a class="m-btn m-btn-primary" href="mapa.html">🗺️ Abrir Mapa Interativo + Divergências CIM →</a>
           <div class="m-btn-row-2">
-            <button class="m-btn m-btn-outline js-go-view" data-go-view="emendas" type="button">⚖️ Simular 11 Emendas</button>
+            <button class="m-btn m-btn-outline js-go-view" data-go-view="emendas" type="button">⚖️ Simular 13 Emendas</button>
             <button class="m-btn m-btn-outline js-go-view" data-go-view="mapas" type="button">📐 8 Camadas CIM</button>
           </div>
           <button class="m-btn m-btn-outline js-go-view" data-go-view="eixos" type="button">🚦 Semáforo dos 8 Temas &amp; Fontes Oficiais</button>
@@ -61,7 +61,7 @@
     <section id="view-mapas" class="m-view" aria-labelledby="tab-btn-mapas">
       <div class="section-head">
         <h2>Mapas de Divergências CIM &amp; GIS Hub</h2>
-        <p>Base cartográfica oficial de São Roque (IBGE, APA Itupararanga, PDA 2019 e Cartas 2026) cruzada com as 7 camadas de auditoria do Plano Diretor.</p>
+        <p>Base cartográfica oficial de São Roque (IBGE, APA Itupararanga, PDA 2019 e Cartas 2026) cruzada com as 8 camadas de auditoria do Plano Diretor.</p>
       </div>
       <div class="m-card" style="border-left:4px solid #2563eb; margin-bottom:14px;">
         <div class="m-card-head">
@@ -107,7 +107,7 @@
       <div id="travas-scenario-banner" class="scenario-mini-bar"></div>
       <div class="m-card" style="margin-bottom:12px;">
         <div class="m-btn-row-2">
-          <button class="m-btn m-btn-outline js-go-view" data-go-view="emendas" type="button">⚖️ Simular 11 Emendas</button>
+          <button class="m-btn m-btn-outline js-go-view" data-go-view="emendas" type="button">⚖️ Simular 13 Emendas</button>
           <button class="m-btn m-btn-outline js-go-view" data-go-view="eixos" type="button">🚦 8 Temas &amp; Fontes</button>
         </div>
       </div>
@@ -127,18 +127,18 @@
         <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">O Plano Diretor não manda sozinho: leis estaduais (APA Itupararanga, GRAPROHAB, CONSEMA) e federais (Estatuto da Cidade, Código Florestal, Saneamento) já bloqueiam excessos.</p>
         <div id="eixos-multisphere-summary" class="chip-wrap"></div>
         <div class="m-cta-col" style="margin-top:10px;">
-          <button class="m-btn m-btn-primary js-go-view" data-go-view="emendas" type="button">⚖️ Simular 11 Emendas (Com/Sem &amp; Blocos da Lei)</button>
-          <a class="m-btn m-btn-outline" href="validador/index.html?tab=chains">Abrir Matriz Completa (26 normas) no Modo Técnico →</a>
+          <button class="m-btn m-btn-primary js-go-view" data-go-view="emendas" type="button">⚖️ Simular 13 Emendas (Com/Sem &amp; Blocos da Lei)</button>
+          <a class="m-btn m-btn-outline" href="validador/index.html?tab=chains">Abrir Matriz Completa (27 normas) no Modo Técnico →</a>
           <button class="m-btn m-btn-outline js-go-view" data-go-view="home" type="button">← Voltar para o Início</button>
         </div>
       </div>
     </section>
 
-    <!-- 5B. SIMULADOR DAS 11 EMENDAS (ACESSIVEL VIA BOTOES) -->
+    <!-- 5B. SIMULADOR DAS 13 EMENDAS (ACESSIVEL VIA BOTOES) -->
     <section id="view-emendas" class="m-view" aria-labelledby="emendas-view-title">
       <div class="section-head">
-        <h2 id="emendas-view-title">Simulador das 11 Emendas (Com ou Sem)</h2>
-        <p>Ligue ou desligue as 7 emendas ao PLC 03 (LC 39) e as 4 ao PLC 04 (LC 40), sozinhas ou combinadas, para ver conflitos, avanços, efeitos colaterais e o texto comparado da lei.</p>
+        <h2 id="emendas-view-title">Simulador das 13 Emendas (Com ou Sem)</h2>
+        <p>Ligue ou desligue as 8 emendas ao PLC 03 (LC 39) e as 5 ao PLC 04 (LC 40), sozinhas ou combinadas, para ver conflitos, avanços, efeitos colaterais e o texto comparado da lei.</p>
       </div>
       <div id="emendas-presets" class="chip-scroller"></div>
       <div id="emendas-diagnostics" class="stack-cards" style="margin-bottom:14px;"></div>
@@ -149,7 +149,7 @@
       <div id="emendas-toggles" class="stack-cards"></div>
       <div class="section-head" style="margin-top:16px;">
         <h2>Blocos da Legislação (Sem × Com Emendas)</h2>
-        <p>Os 19 dispositivos alterados ou acrescidos diretamente pelas 11 emendas parlamentares (inclui os 8 artigos novos).</p>
+        <p>Os 27 dispositivos alterados ou acrescidos diretamente pelas 13 emendas parlamentares (inclui os 8 artigos novos e versões combinadas nos Arts. 68 e 142).</p>
       </div>
       <div id="emendas-blocos-wrap" class="stack-cards"></div>
     </section>
@@ -214,7 +214,7 @@
     </div>
   </div>
 
-  <script src="data/dados_cidadao.js?v=20261207c"></script>
-  <script src="js/cidadao.js?v=20261207c"></script>
+  <script src="data/dados_cidadao.js?v=20261207d"></script>
+  <script src="js/cidadao.js?v=20261207d"></script>
 </body>
 </html>

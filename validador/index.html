@@ -10,7 +10,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Validador Legislativo Comparado — São Roque/SP</h1>
-      <p>LC nº 39/2006 × PLC nº 03/2026 &nbsp;|&nbsp; LC nº 40/2006 × PLC nº 04/2026 &nbsp;|&nbsp; 11 Emendas (01–07/PLC 03 + 01–04/PLC 04) &nbsp;|&nbsp; 513 AUDs</p>
+      <p>LC nº 39/2006 × PLC nº 03/2026 &nbsp;|&nbsp; LC nº 40/2006 × PLC nº 04/2026 &nbsp;|&nbsp; 13 Emendas (01–08/PLC 03 + 01–05/PLC 04) &nbsp;|&nbsp; 513 AUDs</p>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <a class="btn btn-primary" href="../index.html">🏠 Portal Cidadão (Mobile)</a>
@@ -20,7 +20,7 @@
       <button class="tab-btn active" data-tab="overview">1. Visão Geral &amp; Alertas</button>
       <button class="tab-btn" data-tab="diff">2. Quadro Comparativo</button>
       <button class="tab-btn" data-tab="revocations">3. Auditoria das 59 Revogações</button>
-      <button class="tab-btn" data-tab="annexes">4. Emendas (11), Cenários &amp; Anexos</button>
+      <button class="tab-btn" data-tab="annexes">4. Emendas (13), Cenários &amp; Anexos</button>
       <button class="tab-btn" data-tab="graph">5. Remissões &amp; Regras</button>
       <button class="tab-btn" data-tab="concepts">6. Conceitos &amp; Efeito Cascata</button>
       <button class="tab-btn" data-tab="risks">7. Anexos, Lei Projetada &amp; Riscos</button>
@@ -117,19 +117,19 @@
       <div id="revocations-container"></div>
     </section>
 
-    <!-- TAB 4: EMENDAS (11), CENÁRIOS & ANEXOS -->
+    <!-- TAB 4: EMENDAS (13), CENÁRIOS & ANEXOS -->
     <section id="tab-annexes" class="tab-panel">
       <div class="card">
-        <h3>Simulador Combinado das 11 Emendas (Com/Sem Emendas · Individual e em Conjunto)</h3>
+        <h3>Simulador Combinado das 13 Emendas (Com/Sem Emendas · Individual e em Conjunto)</h3>
         <div id="emendas-scenarios-simulator"></div>
       </div>
       <div class="card">
-        <h3>Catálogo Integral das 11 Emendas (01–07/PLC 03 e 01–04/PLC 04 · Dezembro/2026)</h3>
+        <h3>Catálogo Integral das 13 Emendas (01–08/PLC 03 e 01–05/PLC 04 · Dezembro/2026)</h3>
         <div class="toolbar">
           <select id="em-flt-plc">
-            <option value="ALL">Todas as 11 Emendas (PLC 03 + PLC 04)</option>
-            <option value="3">Só PLC 03/2026 (LC 39 — 7 emendas)</option>
-            <option value="4">Só PLC 04/2026 (LC 40 — 4 emendas)</option>
+            <option value="ALL">Todas as 13 Emendas (PLC 03 + PLC 04)</option>
+            <option value="3">Só PLC 03/2026 (LC 39 — 8 emendas)</option>
+            <option value="4">Só PLC 04/2026 (LC 40 — 5 emendas)</option>
           </select>
           <input type="search" id="em-flt-search" placeholder="Filtrar por artigo, autor ou resumo..." />
         </div>
@@ -304,7 +304,7 @@
           <div>
             <h2 style="margin:0 0 6px;font-size:1.18rem;">Cadeias Normativas Combinadas &amp; Artigo a Artigo na Cidade</h2>
             <p style="margin:0;color:var(--muted);font-size:0.86rem;line-height:1.5;max-width:860px;">
-              Os artigos dos PLCs nº 03 e 04/2026 não operam isoladamente: cada dispositivo interage com definições do Art. 4º da LC 40, anexos urbanísticos, as 11 emendas (01–07/PLC 03 e 01–04/PLC 04) e cláusulas de revogação. Explore primeiro as <strong>7 cadeias combinadas</strong> e depois navegue pelos <strong>365 dispositivos consolidados</strong> acoplados com pontos reais no <strong>Google Street View</strong>.
+              Os artigos dos PLCs nº 03 e 04/2026 não operam isoladamente: cada dispositivo interage com definições do Art. 4º da LC 40, anexos urbanísticos, as 13 emendas (01–08/PLC 03 e 01–05/PLC 04) e cláusulas de revogação. Explore primeiro as <strong>7 cadeias combinadas</strong> e depois navegue pelos <strong>365 dispositivos consolidados</strong> acoplados com pontos reais no <strong>Google Street View</strong>.
             </p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -322,7 +322,7 @@
           <a class="btn" href="cadeias_interacao_normativa.svg" target="_blank" rel="noopener noreferrer">Abrir Diagrama SVG em Tela Cheia ↗</a>
         </div>
         <div class="diagram-preview">
-          <img src="cadeias_interacao_normativa.svg" alt="Diagrama das 6 Cadeias Combinadas de Interação Normativa" />
+          <img src="cadeias_interacao_normativa.svg" alt="Diagrama das 7 Cadeias Combinadas de Interação Normativa" />
         </div>
       </div>
 
@@ -417,7 +417,7 @@
     </div>
   </div>
 
-  <script src="dados_app.js?v=1796660691"></script>
-  <script src="app.js?v=1796660691"></script>
+  <script src="dados_app.js?v=1796676774"></script>
+  <script src="app.js?v=1796676774"></script>
 </body>
 </html>

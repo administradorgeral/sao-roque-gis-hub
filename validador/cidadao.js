@@ -5,7 +5,8 @@
   const PAINEL = DATA.painel_aprovacao || {};
   const CADEIAS_DATA = DATA.cadeias_e_artigos || {};
   const CENARIOS = DATA.cenarios_emendas || {};
-  const EMENDAS_LIST = CENARIOS.catalogo_11_emendas || [];
+  const EMENDAS_LIST = CENARIOS.catalogo_emendas || CENARIOS.catalogo_11_emendas || [];
+  const TOT_EMENDAS = EMENDAS_LIST.length || 13;
   let activeEmendas = new Set(EMENDAS_LIST.map((e) => e.id));
 
   function esc(str) {
@@ -78,11 +79,13 @@
   function evalImpasseState(im, activeSet) {
     const cond = String(im.condicao_emenda || "");
     if (cond.startsWith("COM_EMENDA:")) {
-      const ids = cond.slice("COM_EMENDA:".length).split("|").map((s) => s.trim()).filter(Boolean);
-      const ativo = ids.some((id) => activeSet.has(id));
+      const raw = cond.slice("COM_EMENDA:".length).trim();
+      const isAnd = raw.includes("&");
+      const ids = raw.split(isAnd ? "&" : "|").map((s) => s.trim()).filter(Boolean);
+      const ativo = isAnd ? ids.every((id) => activeSet.has(id)) : ids.some((id) => activeSet.has(id));
       return {
         ativo,
-        badge: ativo ? `ATIVO (${ids.join(" / ")})` : "INATIVO NESTE CENÁRIO",
+        badge: ativo ? `ATIVO (${ids.join(isAnd ? " + " : " / ")})` : "INATIVO NESTE CENÁRIO",
         classe: ativo ? "m-pill-crit" : "m-pill-muted",
       };
     }
@@ -101,7 +104,22 @@
         classe: "m-pill-warn",
       };
     }
+    if (im.id === "DIA1-17" && activeSet.has("PLC03-E03") && activeSet.has("PLC03-E08")) {
+      return {
+        ativo: true,
+        badge: "MITIGAÇÃO OODC (PLC03-E08)",
+        classe: "m-pill-warn",
+      };
+    }
     return { ativo: true, badge: im.esferas || "DIA 1", classe: "m-pill-crit" };
+  }
+
+  function resolveBlocoTexto(b, emsAtivasNoArt) {
+    const ver = b.versoes_emendas || {};
+    const comboKey = (emsAtivasNoArt || []).join("+");
+    if (comboKey && ver[comboKey]) return ver[comboKey];
+    if (emsAtivasNoArt && emsAtivasNoArt.length === 1 && ver[emsAtivasNoArt[0]]) return ver[emsAtivasNoArt[0]];
+    return b.com_emendas;
   }
 
   function activePresetMatch() {
@@ -116,10 +134,10 @@
   const SIMPLE_STORIES = [
     {
       cadId: "CAD-01",
-      titulo: "Prédios de 50m–100m fora da mancha urbana e pacote OUC/gabarito dependente de emendas conjuntas",
+      titulo: "Prédios 50–100m, OUC/Catarina (E08) e lote mínimo pela metade na ZUE Turística (E05/PLC 04)",
       resumoSimples:
-        "92,5% das ZUEs verticais ficam fora da área urbanizada atual (IBGE). Sem a Emenda 03/PLC 04, o gabarito passa direto a 100m e ZUE-OE cai a 2% de área verde; com ela, continua a altura máxima de 100m, a Emenda 05/PLC 03 quebra se votada sem a Emenda 02/PLC 03, e 'área construída' segue apagada.",
-      ondeImpacta: "Vetor Norte (Castello Branco / Lívio Tagliassachi / Mombaça) e novos parcelamentos.",
+        "92,5% das ZUEs verticais ficam fora da mancha urbana (IBGE). Sem Emenda 03/PLC 04 o gabarito vai a 100m direto; com ela segue altura máx. 100m e Emenda 05/PLC 03 quebra sem Emenda 02. Além disso, Emenda 08/PLC 03 apaga a proteção aeronáutica do Aeroporto Catarina (§ 1º Art. 68) e Emenda 05/PLC 04 reduz o lote da ZUE-IT de 1.000 m² para até 500 m² priorizando acesso controlado.",
+      ondeImpacta: "Vetor Norte (Castello Branco / Mombaça), raio de 10 km do Aeroporto Catarina e ZUE Turística.",
       shareKey: "predios",
     },
     {
@@ -164,11 +182,11 @@
     },
     {
       cadId: "CAD-07",
-      titulo: "EIV em 3 km da Mata da Câmara + Educação PNE 2026 — atenção ao efeito colateral no Art. 15 § 2º",
+      titulo: "Colisão na Educação (Emenda 06 CME × Emenda 08) + EIV 3 km sem certidão da SABESP",
       resumoSimples:
-        "A Emenda 04/PLC 03 cria EIV com audiência em 3 km da Mata da Câmara (4.835 ha) e inventário de carbono (Lei 6.171/2025), e a Emenda 06/PLC 03 (CME) atualiza o PNE 2026–2036 (Lei 15.388/2026) barrando fechamento de escolas sem audiência. Porém, o Art. 7º da Emenda 04 sobrescreve o Art. 15 § 2º e apaga a certidão de água/esgoto da concessionária!",
-      ondeImpacta: "Toda a área num raio de 3 km do PNMSR Mata da Câmara (Centro/Taboão/Vila Amaral/ZUPA) e rede escolar.",
-      shareKey: "emendas11",
+        "A Emenda 06/PLC 03 (CME) atualiza o PNE 2026–2036, fixa 15 meses para o PME e proíbe fechar escolas sem audiência — MAS a Emenda 08/PLC 03 reescreve o mesmo Art. 142 cortando os 15 meses e as travas escolares! Na área ambiental, Emenda 04 cria EIV em 3 km da Mata da Câmara, porém apaga a certidão de água/esgoto da concessionária no Art. 15 § 2º.",
+      ondeImpacta: "Escolas municipais (rurais/bairros) e raio de 3 km do PNMSR Mata da Câmara (4.835 ha).",
+      shareKey: "emendas13",
     },
   ];
 
@@ -178,25 +196,25 @@
       id: "geral",
       chip: "Resumo Geral",
       titulo: "PLANO DIRETOR 2026: O QUE CORRIGIR ANTES DO VOTO",
-      numero: "2 Eixos Impeditivos · 14–17 Impasses Dia 1",
-      corpo: "Cruzamos PLCs 03/04 e todas as 11 emendas (7 LC 39 + 4 LC 40): há avanços em proteção ambiental e educação, mas persistem contradições literais (Arts. 80/108) e lacunas de água, esgoto, vias e saúde (Art. 42-B).",
-      fonte: "28 docs Consulta Pública (4.341 págs) + PLCs 03/04 + 11 Emendas (PLC 03 01–07 + PLC 04 01–04).",
+      numero: "2 Eixos Impeditivos · 14–20 Impasses Dia 1",
+      corpo: "Cruzamos PLCs 03/04 e todas as 13 emendas (8 LC 39 + 5 LC 40): há avanços em UCs, OODC e educação, mas persistem contradições literais (Arts. 80/108), colisões entre emendas (E06×E08) e lacunas de suporte (Art. 42-B).",
+      fonte: "28 docs Consulta Pública (4.341 págs) + PLCs 03/04 + 13 Emendas (PLC 03 01–08 + PLC 04 01–05).",
     },
     {
-      id: "emendas11",
-      chip: "11 Emendas",
-      titulo: "PACOTE DAS 11 EMENDAS: AVANÇOS E EFEITOS COLATERAIS",
-      numero: "7 EMENDAS NO PLC 03 + 4 NO PLC 04",
-      corpo: "A Emenda 04/PLC 03 exige EIV em 3 km da Mata da Câmara e carbono (Lei 6.171/2025), mas seu Art. 7º apaga a exigência de certidão da SABESP no Art. 15 § 2º e seu Art. 13, II pede EIA/RIMA para qualquer EIV.",
-      fonte: "Emendas 01–07/PLC 03 + Emendas 01–04/PLC 04 e Estudo de Acoplamento (INT-01 a INT-10).",
+      id: "emendas13",
+      chip: "13 Emendas",
+      titulo: "PACOTE DAS 13 EMENDAS: AVANÇOS, CHOQUES E COLATERAIS",
+      numero: "8 EMENDAS NO PLC 03 + 5 NO PLC 04",
+      corpo: "Emendas recentes trazem transição OODC, SP-ÁGUAS e proteção a UCs/ZUE-IT, mas Emenda 08 apaga regra do Aeroporto Catarina (§ 1º Art. 68) e colide com Emenda 06 nas escolas, Emenda 04 apaga certidão SABESP e Emenda 05/PLC 04 corta lote da ZUE-IT a 500 m².",
+      fonte: "Emendas 01–08/PLC 03 + Emendas 01–05/PLC 04 e Regras de Interação (INT-01 a INT-15).",
     },
     {
       id: "educacao",
-      chip: "Educação (PNE)",
-      titulo: "EMENDA 06/PLC 03 ATUALIZA PNE 2026 E PROTEGE ESCOLAS",
-      numero: "LEI 15.388/2026 · TEMPO INTEGRAL 1º–9º ANO",
-      corpo: "Sugerida pelo CME, troca o PNE vencido de 2014 pelo PNE 2026–2036 (prazo de 15 meses para o PME), prevê tempo integral do 1º ao 9º ano e exige estudo + audiência + CME antes de fechar escolas públicas.",
-      fonte: "Emenda 06/2026 ao PLC 03 (Art. 142) + Lei Federal 15.388/2026 + Lei 14.640/2023.",
+      chip: "Educação (E06 × E08)",
+      titulo: "CHOQUE NO ART. 142: EMENDA 06 (CME) × EMENDA 08",
+      numero: "LEI 15.388/2026 · TRAVA CONTRA FECHAR ESCOLAS",
+      corpo: "A Emenda 06 (CME) atualiza PNE 2026–2036, fixa 15 meses para o PME e exige estudo + audiência + CME para fechar escolas (§§ 6º–7º). A Emenda 08 reescreve o mesmo Art. 142 sem o prazo de 15 meses e sem os §§ 6º–7º.",
+      fonte: "Emendas 06 e 08/2026 ao PLC 03 (Art. 142) + Lei 15.388/2026 + Lei 14.640/2023.",
     },
     {
       id: "predios",
@@ -278,7 +296,9 @@
     const impasses = sim.impasses_dia_um_juridicos || [];
     const ativosCount = impasses.filter((im) => evalImpasseState(im, activeEmendas).ativo).length;
     const presetAtual = activePresetMatch();
-    const nomeCenario = presetAtual ? presetAtual.titulo : `Cenário Personalizado (${activeEmendas.size}/11 emendas)`;
+    const nomeCenario = presetAtual ? presetAtual.titulo : `Cenário Personalizado (${activeEmendas.size}/${TOT_EMENDAS} emendas)`;
+    const plc3Cnt = EMENDAS_LIST.filter((e) => Number(e.plc_alvo) === 3).length || 8;
+    const plc4Cnt = EMENDAS_LIST.filter((e) => Number(e.plc_alvo) === 4).length || 5;
     const sob = (sim.validacao_cartografica_cim || {}).sobreposicoes_zonas_50m_100m || {};
     const tot50 = Number(sob.zonas_50m_100m_total_ha || 1234.89);
     const fora50 = Number(sob.zonas_50m_100m_fora_mancha_ibge_ha || 1141.71);
@@ -287,14 +307,14 @@
     const txtDocs = cab.paginas_com_texto_indexado || 3277;
     document.getElementById("home-verdict-banner").innerHTML = `
       <h2>O que precisa ser corrigido antes da votação</h2>
-      <p>Cruzamos <strong>${esc(cab.documentos_oficiais_indexados || 28)} documentos oficiais da Consulta Pública (${esc((cab.paginas_oficiais_indexadas || 4341).toLocaleString("pt-BR"))} páginas totais; ${esc(txtDocs.toLocaleString("pt-BR"))} com texto pesquisável)</strong> com os PLCs 03/04 e todas as <strong>11 emendas (7 ao PLC 03 + 4 ao PLC 04)</strong>: 2 eixos têm vícios impeditivos e 6 exigem estudos prévios.</p>
+      <p>Cruzamos <strong>${esc(cab.documentos_oficiais_indexados || 28)} documentos oficiais da Consulta Pública (${esc((cab.paginas_oficiais_indexadas || 4341).toLocaleString("pt-BR"))} páginas totais; ${esc(txtDocs.toLocaleString("pt-BR"))} com texto pesquisável)</strong> com os PLCs 03/04 e todas as <strong>${esc(TOT_EMENDAS)} emendas (${esc(plc3Cnt)} ao PLC 03 + ${esc(plc4Cnt)} ao PLC 04)</strong>: 2 eixos têm vícios impeditivos e 6 exigem estudos prévios.</p>
     `;
 
     document.getElementById("home-kpis").innerHTML = `
       <div class="m-kpi"><div class="m-kpi-val">${esc(cnt.IMPEDITIVO || 2)} / ${esc(cnt.CONDICIONADO || 6)}</div><div class="m-kpi-lbl">Eixos impeditivos / condicionados</div></div>
       <div class="m-kpi"><div class="m-kpi-val">${esc(ativosCount)} / ${esc(impasses.length)}</div><div class="m-kpi-lbl">Impasses ativos no cenário (${esc(activeEmendas.size)} emendas)</div></div>
       <div class="m-kpi"><div class="m-kpi-val">${esc(pctFora.replace(".", ","))}%</div><div class="m-kpi-lbl">Das ZUEs 50–100m fora da mancha IBGE</div></div>
-      <div class="m-kpi"><div class="m-kpi-val">${esc(EMENDAS_LIST.length || 11)}</div><div class="m-kpi-lbl">Emendas analisadas (7 PLC 03 + 4 PLC 04)</div></div>
+      <div class="m-kpi"><div class="m-kpi-val">${esc(TOT_EMENDAS)}</div><div class="m-kpi-lbl">Emendas analisadas (${esc(plc3Cnt)} PLC 03 + ${esc(plc4Cnt)} PLC 04)</div></div>
     `;
 
     const strip = document.getElementById("home-scenario-strip");
@@ -302,11 +322,11 @@
       strip.innerHTML = `
         <div class="scenario-mini-head">
           <strong>⚖️ Simulação ativa: ${esc(nomeCenario)}</strong>
-          <span class="m-pill m-pill-info">${esc(activeEmendas.size)}/11 ligadas</span>
+          <span class="m-pill m-pill-info">${esc(activeEmendas.size)}/${esc(TOT_EMENDAS)} ligadas</span>
         </div>
         <div class="m-btn-row-wrap">
           <button class="m-btn m-btn-sm m-btn-primary js-go-view" data-go-view="emendas" type="button">Simular Com/Sem Emendas &amp; Blocos da Lei →</button>
-          <button class="m-btn m-btn-sm m-btn-outline" id="btn-home-toggle-sem" type="button">${activeEmendas.size === 0 ? "Ligar todas (11)" : "Comparar Sem Emendas (0/11)"}</button>
+          <button class="m-btn m-btn-sm m-btn-outline" id="btn-home-toggle-sem" type="button">${activeEmendas.size === 0 ? `Ligar todas (${TOT_EMENDAS})` : `Comparar Sem Emendas (0/${TOT_EMENDAS})`}</button>
         </div>`;
       const tBtn = document.getElementById("btn-home-toggle-sem");
       if (tBtn) {
@@ -328,7 +348,7 @@
           <h3 class="m-card-title">Avanços e salvaguardas nos projetos e emendas</h3>
           <span class="m-pill m-pill-ok">CONTRAPROVA</span>
         </div>
-        <p class="m-simple-box">Para informar com equilíbrio: os textos e emendas incluem proteção a remanescentes nativos (Emendas 01/PLC 04 e 04/PLC 03), APP apenas se já canalizada (Emenda 01/PLC 03), PNE 2026–2036 (Lei 15.388/2026) e trava ao fechamento de escolas sem audiência (Emenda 06/PLC 03), OUC/FMQ em Saboó, Mombaça e 1.500m de AEIA-7 (Emendas 02/03/05 PLC 03), AEIA-12 e saldo de 933 ha revertidos para Zona Rural.</p>
+        <p class="m-simple-box">Para informar com equilíbrio: os textos e emendas trazem proteção a mata nativa (E01/PLC 04, E04/PLC 03), APP restrita a córregos canalizados (E01/PLC 03), PNE 2026–2036 e trava contra fechar escolas (E06/PLC 03), transição OODC + SP-ÁGUAS + Caputera + fossas regulares (E08/PLC 03), Planos de Manejo UCs e blindagem contra decreto na ZUE-IT (E05/PLC 04), OUC/FMQ (E02/03/05 PLC 03), AEIA-12 e 933 ha revertidos a Rural.</p>
       </article>`;
 
     document.getElementById("home-stories").innerHTML =
@@ -472,13 +492,13 @@
     const ativosCount = withState.filter((x) => x._st.ativo).length;
     const heading = document.getElementById("travas-heading");
     if (heading) {
-      heading.textContent = `${ativosCount} Impasses Jurídicos no Dia 1 (${activeEmendas.size}/11 emendas ligadas)`;
+      heading.textContent = `${ativosCount} Impasses Jurídicos no Dia 1 (${activeEmendas.size}/${TOT_EMENDAS} emendas ligadas)`;
     }
     const banner = document.getElementById("travas-scenario-banner");
     if (banner) {
       banner.innerHTML = `
         <div class="scenario-mini-head">
-          <span><strong>Cenário:</strong> ${esc(activeEmendas.size)}/11 emendas ativas (14 base + ${Math.max(0, ativosCount - 14)} por emendas)</span>
+          <span><strong>Cenário:</strong> ${esc(activeEmendas.size)}/${TOT_EMENDAS} emendas ativas (14 base + ${Math.max(0, ativosCount - 14)} por emendas)</span>
           <button class="m-btn m-btn-sm m-btn-outline js-go-view" data-go-view="emendas" type="button">Ajustar Emendas</button>
         </div>`;
     }
@@ -526,7 +546,7 @@
       .join("");
   }
 
-  // 4B. SIMULADOR DAS 11 EMENDAS (INDIVIDUAIS / CONJUNTO) + BLOCOS COMPARADOS
+  // 4B. SIMULADOR DAS 13 EMENDAS (INDIVIDUAIS / CONJUNTO) + BLOCOS COMPARADOS
   function renderEmendasView() {
     const presetsEl = document.getElementById("emendas-presets");
     const diagsEl = document.getElementById("emendas-diagnostics");
@@ -539,7 +559,7 @@
     presetsEl.innerHTML = presets
       .map(
         (p) =>
-          `<button class="m-chip ${currentPreset && currentPreset.id === p.id ? "active" : ""}" data-preset="${esc(p.id)}" type="button">${esc(p.titulo.split("—")[0].trim())} (${esc(p.qtd_ativas)}/11)</button>`
+          `<button class="m-chip ${currentPreset && currentPreset.id === p.id ? "active" : ""}" data-preset="${esc(p.id)}" type="button">${esc(p.titulo.split("—")[0].trim())} (${esc(p.qtd_ativas)}/${esc(TOT_EMENDAS)})</button>`
       )
       .join("");
     presetsEl.querySelectorAll(".m-chip").forEach((b) => {
@@ -564,7 +584,7 @@
                   ? "diag-crit"
                   : r.severidade === "ALTO"
                   ? "diag-alto"
-                  : r.tipo === "SINERGIA_BLOCO"
+                  : r.tipo === "SINERGIA_BLOCO" || r.tipo === "SINERGIA_E_CONTRAPONTO"
                   ? "diag-ok"
                   : "diag-info";
               return `
@@ -609,16 +629,18 @@
                 <p><strong>O que resolve:</strong> ${esc(e.o_que_resolve)}</p>
                 <p><strong>O que não resolve:</strong> ${esc(e.o_que_nao_resolve)}</p>
                 ${artsBlocos
-                  .map(
-                    (b) => `
+                  .map((b) => {
+                    const emsAt = (b.emendas_ids || []).filter((id) => activeEmendas.has(id));
+                    const txtCom = emsAt.length ? resolveBlocoTexto(b, emsAt) : resolveBlocoTexto(b, [e.id]);
+                    return `
                   <div class="bloco-compare-grid">
                     <div class="bloco-box"><div class="bloco-box-title">${esc(b.lei)} Art. ${esc(b.artigo)} — Sem emendas</div>${esc(b.sem_emendas || "Inexistente no PLC original (artigo novo proposto apenas por emenda)")}</div>
-                    <div class="bloco-box com-emenda"><div class="bloco-box-title">${esc(b.lei)} Art. ${esc(b.artigo)} — Com emenda (${esc(b.operacao)})</div>${esc(b.com_emendas)}</div>
-                  </div>`
-                  )
+                    <div class="bloco-box com-emenda"><div class="bloco-box-title">${esc(b.lei)} Art. ${esc(b.artigo)} — Com emenda (${esc(emsAt.length ? emsAt.join(" + ") : e.id)})</div>${esc(txtCom)}</div>
+                  </div>`;
+                  })
                   .join("")}
                 <div class="m-btn-row-wrap" style="margin-top:8px;">
-                  <a class="m-btn m-btn-sm m-btn-primary" href="index.html?tab=scenarios">Abrir Simulador Completo no Modo Técnico →</a>
+                  <a class="m-btn m-btn-sm m-btn-primary" href="index.html?tab=annexes">Abrir Simulador Completo no Modo Técnico →</a>
                 </div>
               </div>
             </details>
@@ -629,8 +651,8 @@
     const plc03 = EMENDAS_LIST.filter((e) => Number(e.plc_alvo) === 3);
     const plc04 = EMENDAS_LIST.filter((e) => Number(e.plc_alvo) === 4);
     togglesEl.innerHTML =
-      renderGroup("PLC 03/2026 (LC 39 — Plano Diretor) · 7 Emendas", plc03) +
-      renderGroup("PLC 04/2026 (LC 40 — Uso e Ocupação do Solo) · 4 Emendas", plc04);
+      renderGroup(`PLC 03/2026 (LC 39 — Plano Diretor) · ${plc03.length} Emendas`, plc03) +
+      renderGroup(`PLC 04/2026 (LC 40 — Uso e Ocupação do Solo) · ${plc04.length} Emendas`, plc04);
 
     togglesEl.querySelectorAll(".js-emenda-chk").forEach((chk) => {
       chk.addEventListener("change", () => {
@@ -646,15 +668,16 @@
       .map((b) => {
         const emsAtivasNoArt = (b.emendas_ids || []).filter((id) => activeEmendas.has(id));
         const usaCom = emsAtivasNoArt.length > 0;
+        const textoExibido = usaCom ? resolveBlocoTexto(b, emsAtivasNoArt) : b.sem_emendas || "Dispositivo não existe no PLC sem emendas.";
         return `
         <article class="m-card">
           <div class="m-card-head">
             <h3 class="m-card-title">${esc(b.lei)} — Art. ${esc(b.artigo)}</h3>
-            <span class="m-pill ${usaCom ? "m-pill-info" : "m-pill-muted"}">${usaCom ? `COM EMENDA (${emsAtivasNoArt.join(", ")})` : "SEM EMENDA (TEXTO-BASE)"}</span>
+            <span class="m-pill ${usaCom ? "m-pill-info" : "m-pill-muted"}">${usaCom ? `COM EMENDA (${emsAtivasNoArt.join(" + ")})` : "SEM EMENDA (TEXTO-BASE)"}</span>
           </div>
           <div class="bloco-box ${usaCom ? "com-emenda" : ""}" style="margin-top:6px;">
             <div class="bloco-box-title">${usaCom ? "Redação consolidada COM a(s) emenda(s) selecionada(s)" : "Redação do PLC sem emendas"}</div>
-            ${esc(usaCom ? b.com_emendas : b.sem_emendas || "Dispositivo não existe no PLC sem emendas.")}
+            ${esc(textoExibido)}
           </div>
         </article>`;
       })
@@ -721,7 +744,7 @@
     const pe = rg.normas_por_esfera || {};
     document.getElementById("eixos-multisphere-summary").innerHTML = [
       `<span class="m-pill m-pill-info">Municipal: ${esc(pe.MUNICIPAL || 7)} leis/decretos</span>`,
-      `<span class="m-pill m-pill-ok">Estadual: ${esc(pe.ESTADUAL || 5)} normas/CONSEMA</span>`,
+      `<span class="m-pill m-pill-ok">Estadual: ${esc(pe.ESTADUAL || 6)} normas/CONSEMA</span>`,
       `<span class="m-pill m-pill-warn">Federal: ${esc(pe.FEDERAL || 10)} leis/resoluções</span>`,
       `<span class="m-pill m-pill-crit">Tribunais: ${esc(pe.JURISPRUDENCIA || 4)} precedentes STF/STJ/TJSP</span>`,
     ].join("");
