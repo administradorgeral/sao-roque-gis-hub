@@ -70,10 +70,10 @@
 
   const FALLBACK_CIM_SUMMARY = {
     camadas: [
-      { id: "div-zonas-50-100m", titulo: "Prédios de 50m–100m fora da mancha urbana", area_ha: 1141.71, destaque: "92,5% fora da área urbanizada IBGE (de 1.234,89 ha)", cor: "#dc2626" },
-      { id: "div-conversao-rural", titulo: "Conversão Rural→Urbano & Avanço sobre PDA", area_ha: 2357.43, destaque: "2.357,43 ha convertidos + 1.323,30 ha sobre áreas do PDA sem esgoto", cor: "#d97706" },
-      { id: "div-conflito-hidrico", titulo: "Conflitos Hídricos (APP 30m & AHS)", area_ha: 918.59, destaque: "409,89 ha em APP hídrica + 508,70 ha em Área Hidromórfica Suscetível", cor: "#0284c7" },
-      { id: "div-risco-carta13", titulo: "Áreas de Risco (Carta XIII) & Conversão", area_ha: 746.35, destaque: "746,35 ha na Carta XIII (59,35 ha em conversão rural→urbano)", cor: "#db2777" },
+      { id: "div-zonas-50-100m", titulo: "ZUEs 50m–100m fora da mancha urbana", area_ha: 1141.71, destaque: "92,5% fora da área urbanizada IBGE (de 1.234,89 ha; Gab. 50m / Alt. máx. 100m)", cor: "#dc2626" },
+      { id: "div-conversao-rural", titulo: "Conversão Rural→Urbano & Proteção PDA", area_ha: 2357.43, destaque: "2.357,43 ha brutos (saldo líq. 1.424,35 ha após 933,08 ha revertidos) · 1.323,30 ha em proteção do PDA", cor: "#d97706" },
+      { id: "div-conflito-hidrico", titulo: "Áreas Hídricas (APP & AHS — União Real)", area_ha: 512.55, destaque: "512,55 ha (união real sem dupla contagem: 409,89 ha APP e 508,70 ha AHS, com 406,04 ha comuns)", cor: "#0284c7" },
+      { id: "div-risco-carta13", titulo: "Manchas Prioritárias Carta XIII (Triagem)", area_ha: 746.35, destaque: "746,35 ha reconstruídos na Carta XIII (59,35 ha sobre conversão rural; triagem, não setor R3/R4 IPT)", cor: "#db2777" },
       { id: "div-pl-vs-audiencias", titulo: "Divergência Mapa do PL × Audiências", area_ha: 37.93, destaque: "37,93 ha de diferença externa (36,49 ha só no PL + 1,44 ha só nas audiências)", cor: "#e11d48" },
       { id: "div-zoneamento-pl2026", titulo: "Zoneamento Proposto PL 2026 (13 Zonas)", area_ha: 30699.4, destaque: "Mapa completo do KMZ protocolado na Câmara (inclui ZUPA +150% e ZUEs 50-100m)", cor: "#ea580c" },
       { id: "div-mata-camara-publico", titulo: "Mata da Câmara & Amortecimento 500m (Público)", area_ha: 547.96, destaque: "120,04 ha de Parque + 427,92 ha de Zona de Amortecimento (100% público/sem LGPD)", cor: "#15803d" },
@@ -87,122 +87,122 @@
   };
   let cimSummary = FALLBACK_CIM_SUMMARY;
 
-  // Dados simples para cidadãos ligados às 6 cadeias reais
+  // Dados simples para cidadãos ligados às 6 cadeias reais (saneamento factual e probatório)
   const SIMPLE_STORIES = [
     {
       cadId: "CAD-01",
-      titulo: "Prédios de até 50m–100m em área sem água e esgoto",
+      titulo: "Prédios de 50m–100m em área fora da mancha urbana e glossário quebrado",
       resumoSimples:
-        "92,5% das áreas liberadas para prédios altos ficam fora da mancha urbana atual. Além disso, a lei apaga a definição básica de 'área construída', travando o cálculo de obras na Prefeitura.",
-      ondeImpacta: "Vetor Norte (Castello Branco / Lívio Tagliassachi) e loteamentos novos.",
+        "92,5% das áreas das ZUEs que permitem prédios de 50m (Gabarito Emenda 03) a 100m (Altura Máx. mantida) ficam fora da área urbanizada atual do IBGE — sem estudo de capacidade de suporte (Art. 42-B). Além disso, o texto apaga a definição básica de 'área construída', gerando impasse no cálculo de obras.",
+      ondeImpacta: "Vetor Norte (Castello Branco / Lívio Tagliassachi) e novos parcelamentos.",
       shareKey: "predios",
     },
     {
       cadId: "CAD-02",
-      titulo: "Indústrias em Maylasky + corte de vias + UTI em 91%",
+      titulo: "Ampliação industrial em Maylasky (SP-274) sem estudo viário e com UTI em 91%",
       resumoSimples:
-        "A Emenda 04 amplia usos industriais no corredor de Maylasky sem estudo de trânsito nem audiência, enquanto o PLC 03 revoga diretrizes viárias previstas desde 2006. A Santa Casa já opera com UTI perto do limite (91%).",
-      ondeImpacta: "Maylasky, Raposo Tavares e Rod. Renê Benedito da Silva (7,2 km da Santa Casa).",
+        "A Emenda 04 amplia usos industriais ao lado direito da Rod. Eng. Renê Benedito da Silva (SP-274, entre São João Novo e Maylasky) sem estudo de impacto nem audiência específica, enquanto o PLC 03 revoga diretrizes viárias do Art. 126. A Santa Casa tem 70 leitos SUS e registrou 91% de ocupação na UTI (ago/2024).",
+      ondeImpacta: "Maylasky, eixo da SP-274 e entorno viário a 7,2 km da Santa Casa.",
       shareKey: "maylasky",
     },
     {
       cadId: "CAD-03",
-      titulo: "Alvará e cartório travados em São João Novo e corredores",
+      titulo: "Alvará e registro em risco em São João Novo e corredores",
       resumoSimples:
-        "O mesmo projeto reescreve e apaga o Art. 80 ao mesmo tempo, enquanto a Emenda 03 risca a linha de São João Novo na tabela e 19 trechos citam siglas de zonas que sumiram dos anexos.",
+        "O PLC 04 altera e revoga o Art. 80 ao mesmo tempo; a Emenda 03 tacha a linha de São João Novo no Anexo III; ZUCA e ZUCAe ficam apenas no Anexo VII (sem índices no Anexo VI) e ZUCV sumiu das tabelas — somando 19 ocorrências que comprometem alvarás e certidões.",
       ondeImpacta: "São João Novo e corredores comerciais da cidade.",
       shareKey: "sjn",
     },
     {
       cadId: "CAD-04",
-      titulo: "Mais cimento ao redor de mananciais e da Mata da Câmara",
+      titulo: "Aumento de ocupação na ZUPA (+150%) e lacunas sobre mananciais",
       resumoSimples:
-        "A taxa de ocupação na ZUPA sobe de 10% para 25% (+150%) e o projeto flexibiliza faixas de rios urbanos, batendo de frente com as regras da APA Itupararanga e do Código Florestal.",
+        "A taxa de ocupação e o coeficiente na ZUPA sobem 150% (TO 10%→25% e CA 0,2→0,5), o Art. 78 §1º da LC 39 cita descaracterização de APP urbana sem rito estadual localizado (DN CONSEMA 01/2025) e a cláusula da APA Itupararanga no Art. 122 par. único ficou só na ZUR-md, faltando na ZUE Manancial.",
       ondeImpacta: "Entorno da Mata da Câmara e bacia da APA Itupararanga.",
       shareKey: "agua",
     },
     {
       cadId: "CAD-05",
-      titulo: "Centro mais adensado onde já alaga, sem obras viárias",
+      titulo: "Adensamento central sobre bacia de cheias do Guaçu e 5 nós viários revogados",
       resumoSimples:
-        "Mantém alta densidade no Centro ao mesmo tempo em que apaga 5 projetos viários do Art. 125 em área onde estudos registram de 1.018 a 1.848 imóveis em risco de cheia do Ribeirão Guaçu.",
-      ondeImpacta: "Centro, Av. Antonino Dias Bastos, Av. John Kennedy e acesso à Santa Casa.",
+        "Mantém alto potencial construtivo central (ZUR-ad CA máx. 4,0 / 24m–30m e ZUC CA máx. 4,8) enquanto revoga 5 intervenções viárias do Art. 125 sem PlanMob e sem macrodrenagem equivalente em bacia onde o PGRI Guaçu 2024 aponta de 1.018 a 1.848 imóveis expostos.",
+      ondeImpacta: "Centro, Av. Antonino Dias Bastos, Av. John Kennedy e acessos à Santa Casa.",
       shareKey: "enchentes",
     },
     {
       cadId: "CAD-06",
-      titulo: "Metas sem orçamento garantido e mapa quilombola pendente",
+      titulo: "Metas sem vínculo orçamentário (PPA/LDO/LOA) e mapa quilombola pendente",
       resumoSimples:
-        "A execução real de Urbanismo em 2025 foi de apenas 35,5% e os projetos não mostram de onde sai o dinheiro (PPA/LDO/LOA). Em Canguera, falta compatibilizar o mapa de expansão com os 347,5 ha do Quilombo do Carmo.",
-      ondeImpacta: "Toda a cidade e área de transição em Canguera.",
+        "Em 2025 a função Urbanismo liquidou 35,5% da dotação prevista e os PLCs não trazem o vínculo com PPA/LDO/LOA pedido pelo Controle Interno. Em Canguera, embora haja CLPI e previsão da AEIA-7 (Art. 76), falta certificar a compatibilidade do mapa com os 347,51 ha do Quilombo do Carmo.",
+      ondeImpacta: "Orçamento municipal de infraestrutura e área de transição em Canguera.",
       shareKey: "orcamento",
     },
   ];
 
-  // Central de compartilhamento ("Assim Não Dá!")
+  // Central de compartilhamento cívico-informativo
   const SHARE_TOPICS = [
     {
       id: "geral",
       chip: "Resumo Geral",
-      titulo: "ASSIM NÃO DÁ PARA APROVAR!",
-      numero: "2 Eixos Impeditivos + 6 Condicionados",
-      corpo: "O texto protocolado tem conflitos literais (muda e apaga o mesmo artigo), 14 travas imediatas no Dia 1 e zero estudo completo de água, esgoto, trânsito e saúde.",
-      fonte: "Análise de 28 documentos oficiais da Prefeitura (4.341 págs) + PLCs 03 e 04 + Emendas 01–04/2026.",
+      titulo: "PLANO DIRETOR 2026: O QUE CORRIGIR ANTES DO VOTO",
+      numero: "2 Eixos Impeditivos · 6 Condicionados",
+      corpo: "Os textos protocolados têm contradições literais (alteram e revogam o mesmo artigo), 14 impasses jurídicos no Dia 1 e não demonstram capacidade de suporte (Art. 42-B) para água, esgoto, vias e saúde.",
+      fonte: "28 docs da Consulta Pública (4.341 págs; 3.277 com texto) + PLCs 03/04 + Emendas 01–04/2026.",
     },
     {
       id: "predios",
       chip: "Prédios 50–100m",
-      titulo: "PRÉDIOS DE 50m–100m FORA DA CIDADE!",
-      numero: "92,5% FORA DA MANCHA URBANA",
-      corpo: "1.141,71 ha liberados para prédios altos ficam fora da área urbanizada atual do IBGE, avançando sobre 14,75 ha de APP hídrica e 12,61 ha de áreas de risco.",
+      titulo: "ZUES DE 50m–100m FORA DA ÁREA URBANIZADA",
+      numero: "92,5% FORA DA MANCHA URBANA (IBGE)",
+      corpo: "1.141,71 ha de ZUEs com gabarito 50m / altura máx. 100m ficam fora da mancha urbanizada atual do IBGE, com 14,75 ha em APP 30m e 12,61 ha sobre manchas prioritárias da Carta XIII (triagem).",
       fonte: "Validação cartográfica independente (EPSG:31983) sobre o KMZ oficial protocolado na Câmara.",
     },
     {
       id: "agua",
-      chip: "Água e Esgoto",
-      titulo: "EXPANSÃO SEM ÁGUA E ESGOTO!",
-      numero: "33% NA ÁREA RURAL · 61,3% ESGOTO",
-      corpo: "Só 33% da área rural tem água encanada (ARSESP 2025) e 1.323 ha da expansão urbana avançam onde hoje não há cobertura de esgoto no plano de saneamento.",
-      fonte: "ARSESP Ano-Base 2025, Plano de Diretrizes (p. 121) e base espacial CIM.",
+      chip: "Água, Esgoto e PDA",
+      titulo: "EXPANSÃO URBANA COM DÉFICIT DE SANEAMENTO",
+      numero: "33% ÁGUA RURAL · 61,3% ESGOTO",
+      corpo: "A área rural tem só 33% de cobertura de água (ARSESP 2025) e o atendimento de esgoto é 61,3% (51,6% coleta SNIS). A conversão rural→urbano (2.357 ha brutos; 1.424 ha líquidos) incide 1.323 ha sobre zonas ambientais do PDA.",
+      fonte: "ARSESP Ano-Base 2025, SNIS 2024, Plano de Diretrizes (p. 121) e base CIM (R7AS).",
     },
     {
       id: "garagem",
       chip: "Vagas e Obras",
-      titulo: "ERROS QUE TRAVAM ALVARÁS NO DIA 1!",
-      numero: "ART. 80 E ART. 108 EM CONFLITO",
-      corpo: "O PLC 04 altera e revoga os mesmos Arts. 80 e 108 ao mesmo tempo, e apaga 'área construída' do Art. 4º — travando garagens, obras e cartórios desde o 1º dia.",
-      fonte: "Confronto direto dos PDFs oficiais do PLC 04/2026 (Art. 1º × Art. 2º, XXII e XXX).",
+      titulo: "CONTRADIÇÕES NO TEXTO GERAM IMPASSE NO DIA 1",
+      numero: "ART. 80 E ART. 108 EM CONFLITO LITERAL",
+      corpo: "O PLC 04 altera e revoga os mesmos Arts. 80 e 108 ao mesmo tempo, e sobrescreve 'área construída' no Art. 4º — criando insegurança imediata para garagens, alvarás e cartórios.",
+      fonte: "Confronto literal dos PDFs oficiais do PLC 04/2026 (Art. 1º × Art. 2º, XXII e XXX).",
     },
     {
       id: "maylasky",
       chip: "Maylasky",
-      titulo: "MAYLASKY: INDÚSTRIA SEM RUA E SEM HOSPITAL!",
-      numero: "UTI 91% · 7,2 km DA SANTA CASA",
-      corpo: "Emenda 04 amplia indústrias sem estudo nem audiência enquanto o PLC 03 revoga diretrizes viárias de 2006. A Santa Casa tem apenas 70 leitos SUS e UTI a 91%.",
-      fonte: "CNES 2082721, CEJAM 2024, FNS 2026 e atas comunitárias oficiais.",
+      titulo: "MAYLASKY: INDÚSTRIA NA SP-274 SEM ESTUDO VIÁRIO",
+      numero: "UTI 91% · 70 LEITOS SUS · 7,2 km DA SANTA CASA",
+      corpo: "Emenda 04 amplia indústrias na Rod. Renê Benedito (SP-274) sem estudo nem audiência específica enquanto o PLC 03 revoga diretrizes do Art. 126. A Santa Casa opera com 70 leitos SUS e UTI a 91% (ago/2024).",
+      fonte: "Emenda 04/2026, CNES 2082721, CEJAM 2024, FNS 03/2026 e atas comunitárias oficiais.",
     },
     {
       id: "enchentes",
       chip: "Enchentes Centro",
-      titulo: "MAIS PRÉDIOS ONDE O GUAÇU JÁ ALAGA!",
-      numero: "1.018 A 1.848 IMÓVEIS EM RISCO",
-      corpo: "Mantém adensamento máximo no Centro enquanto apaga 5 melhorias viárias previstas no Art. 125 desde 2006, sem plano de mobilidade (PlanMob).",
+      titulo: "ADENSAMENTO CENTRAL EM BACIA DE CHEIAS DO GUAÇU",
+      numero: "1.018 A 1.848 IMÓVEIS EXPOSTOS (PGRI)",
+      corpo: "Mantém CA até 4,0 (ZUR-ad) e 4,8 (ZUC) enquanto revoga 5 nós viários do Art. 125 sem PlanMob aprovado, sobre bacia onde a modelagem do PGRI Guaçu 2024 aponta risco de cheias.",
       fonte: "PGRI Guaçu 2024 (p. 14) e Diagnóstico Físico-Territorial da Prefeitura (p. 120).",
     },
     {
       id: "sjn",
       chip: "São João Novo",
-      titulo: "SÃO JOÃO NOVO RISCA E FICA NO LIMBO!",
-      numero: "603 ha SEM ESGOTO · LINHA TACHADA",
-      corpo: "A Emenda 03 tacha 'ZUE - Chácaras São João Novo', o Art. 80 está em conflito e 19 trechos citam zonas extintas dos anexos, gerando insegurança para alvarás.",
+      titulo: "SÃO JOÃO NOVO: ART. 80 EM CONFLITO E LINHA TACHADA",
+      numero: "628,5 ha CONVERTIDOS · EMENDA 03",
+      corpo: "A Emenda 03 tacha 'ZUE - Chácaras São João Novo', o Art. 80 é alterado e revogado no mesmo PLC e 19 trechos citam siglas sem índices no Anexo VI, gerando insegurança para alvarás.",
       fonte: "Emenda 03/2026 (Anexo III) + Consolidação LC 40 × PLC 04.",
     },
     {
       id: "orcamento",
-      chip: "Dinheiro e Regras",
-      titulo: "OBRAS NO PAPEL SEM ORÇAMENTO!",
-      numero: "35,5% EXECUTADO EM URBANISMO",
-      corpo: "Em 2025 a função Urbanismo liquidou só 35,5% da dotação prevista e os PLCs não têm vínculo com PPA, LDO e LOA cobrado pelo Controle Interno.",
+      chip: "Orçamento",
+      titulo: "METAS URBANAS SEM VÍNCULO COM PPA, LDO E LOA",
+      numero: "35,5% LIQUIDADO EM URBANISMO (2025)",
+      corpo: "Em 2025 a função Urbanismo liquidou 35,5% da dotação atualizada e os PLCs não trazem o vínculo orçamentário (PPA/LDO/LOA) recomendado pela própria Controladoria Interna.",
       fonte: "Prestação de Contas 2025 (Siscam) e Memorando da Controladoria Interna (p. 728).",
     },
   ];
@@ -233,22 +233,34 @@
     const fora50 = Number(sob.zonas_50m_100m_fora_mancha_ibge_ha || 1141.71);
     const pctFora = tot50 > 0 ? ((fora50 / tot50) * 100).toFixed(1) : "92.5";
 
+    const txtDocs = cab.paginas_com_texto_indexado || 3277;
     document.getElementById("home-verdict-banner").innerHTML = `
-      <h2>Assim não dá para votar sem corrigir antes</h2>
-      <p>Cruzamos <strong>${esc(cab.documentos_oficiais_indexados || 28)} documentos oficiais da Prefeitura (${esc((cab.paginas_oficiais_indexadas || 4341).toLocaleString("pt-BR"))} páginas)</strong> com os Projetos de Lei e Emendas: nenhum dos 8 temas está pronto para aprovação sem ajustes ou estudos obrigatórios.</p>
+      <h2>O que precisa ser corrigido antes da votação</h2>
+      <p>Cruzamos <strong>${esc(cab.documentos_oficiais_indexados || 28)} documentos oficiais da Consulta Pública (${esc((cab.paginas_oficiais_indexadas || 4341).toLocaleString("pt-BR"))} páginas totais; ${esc(txtDocs.toLocaleString("pt-BR"))} com texto pesquisável)</strong> com os PLCs 03/04 e Emendas 01–04/2026: 2 eixos têm vícios normativos impeditivos e 6 exigem estudos de suporte e garantias prévias.</p>
     `;
 
     document.getElementById("home-kpis").innerHTML = `
       <div class="m-kpi"><div class="m-kpi-val">${esc(cnt.IMPEDITIVO || 2)} / ${esc(cnt.CONDICIONADO || 6)}</div><div class="m-kpi-lbl">Eixos impeditivos / condicionados</div></div>
-      <div class="m-kpi"><div class="m-kpi-val">${esc(impasses.length)}</div><div class="m-kpi-lbl">Travas práticas já no Dia 1</div></div>
-      <div class="m-kpi"><div class="m-kpi-val">${esc(pctFora)}%</div><div class="m-kpi-lbl">Das zonas 50–100m fora da mancha urbana</div></div>
-      <div class="m-kpi"><div class="m-kpi-val">${esc(cab.documentos_oficiais_indexados || 28)}</div><div class="m-kpi-lbl">Documentos oficiais da Prefeitura checados</div></div>
+      <div class="m-kpi"><div class="m-kpi-val">${esc(impasses.length)}</div><div class="m-kpi-lbl">Impasses já no Dia 1</div></div>
+      <div class="m-kpi"><div class="m-kpi-val">${esc(pctFora.replace(".", ","))}%</div><div class="m-kpi-lbl">Das ZUEs 50–100m fora da mancha IBGE</div></div>
+      <div class="m-kpi"><div class="m-kpi-val">${esc(cab.documentos_oficiais_indexados || 28)}</div><div class="m-kpi-lbl">Documentos da Consulta Pública analisados</div></div>
     `;
 
     const cads = CADEIAS_DATA.cadeias_combinadas || [];
     const cadMap = Object.fromEntries(cads.map((c) => [c.id, c]));
 
-    document.getElementById("home-stories").innerHTML = SIMPLE_STORIES.map((st) => {
+    const balancedHtml = `
+      <article class="m-card" style="border-left:4px solid #15803d;">
+        <div class="m-card-head">
+          <h3 class="m-card-title">Avanços e salvaguardas já presentes nos projetos</h3>
+          <span class="m-pill m-pill-ok">CONTRAPROVA</span>
+        </div>
+        <p class="m-simple-box">Para informar com equilíbrio: os textos incluem proteção a remanescentes nativos na Emenda 01, criação da AEIA-12 (Alagados do Carmo), CLPI quilombola no Art. 76, detalhamento do FMDU (Art. 41), cláusulas de prevalência da regra mais restritiva (Arts. 87 e 93) e reversão de 933,08 ha para Macrozona Rural (saldo líquido de expansão de 1.424,35 ha).</p>
+      </article>`;
+
+    document.getElementById("home-stories").innerHTML =
+      balancedHtml +
+      SIMPLE_STORIES.map((st) => {
       const cad = cadMap[st.cadId] || {};
       const firstPiece = (cad.pecas || [])[0];
       const normChips = (cad.confluencia_multiesfera || [])
@@ -330,6 +342,10 @@
     const distLinkMap = Object.fromEntries((cimSummary.distritos || []).map((x) => [x.distrito.toLowerCase(), x]));
     document.getElementById("bairro-districts-wrap").innerHTML = filteredDist
       .map((d) => {
+        const isLinhaReta = String(d.metodo_viario || "").includes("linha_reta");
+        const distLbl = isLinhaReta
+          ? "Distância em linha reta até a Santa Casa (malha desconexa)"
+          : "Distância viária até a Santa Casa";
         const dl = distLinkMap[String(d.distrito || "").toLowerCase()];
         const mapHref = dl
           ? `mapa.html?camada=div-zonas-50-100m,div-conversao-rural&lat=${encodeURIComponent(dl.lat)}&lng=${encodeURIComponent(dl.lng)}&z=14`
@@ -341,10 +357,10 @@
           <span class="m-pill m-pill-info">${esc(d.setores)} setores IBGE</span>
         </div>
         <div class="m-metric-row">
-          <div class="m-metric-box"><strong>${esc(Number(d.conversao_rural_urbano_ha).toFixed(1))} ha</strong>Área rural convertida em urbana</div>
-          <div class="m-metric-box"><strong>${esc(Number(d.expansao_sobre_pda_ha).toFixed(1))} ha</strong>Avanço sem esgoto no plano atual</div>
-          <div class="m-metric-box"><strong>${esc(Number(d.hidrico_app_ahs_ha).toFixed(1))} ha</strong>Sobreposição em áreas hídricas</div>
-          <div class="m-metric-box"><strong>${esc(Number(d.dist_rede_principal_santa_casa_km).toFixed(2))} km</strong>Distância viária até a Santa Casa</div>
+          <div class="m-metric-box"><strong>${esc(Number(d.conversao_rural_urbano_ha).toFixed(1).replace(".", ","))} ha</strong>Conversão rural → não rural (2006×2026)</div>
+          <div class="m-metric-box"><strong>${esc(Number(d.expansao_sobre_pda_ha).toFixed(1).replace(".", ","))} ha</strong>Conversão sobre proteção ambiental do PDA</div>
+          <div class="m-metric-box"><strong>${esc(Number(d.hidrico_app_ahs_ha).toFixed(1).replace(".", ","))} ha</strong>União APP 30m / AHS na área convertida</div>
+          <div class="m-metric-box"><strong>${esc(Number(d.dist_rede_principal_santa_casa_km).toFixed(2).replace(".", ","))} km</strong>${esc(distLbl)}</div>
         </div>
         <div class="m-btn-row-wrap" style="margin-top:10px;">
           <a class="m-btn m-btn-sm m-btn-primary" href="${esc(mapHref)}">🗺️ Ver ${esc(d.distrito)} no Mapa GIS →</a>
@@ -665,7 +681,7 @@
 
   async function initCimSummary() {
     try {
-      const resp = await fetch("data/div_resumo_auditoria_cim.json?v=20261207");
+      const resp = await fetch("data/div_resumo_auditoria_cim.json?v=20261207b");
       if (resp.ok) {
         const parsed = await resp.json();
         if (parsed && Array.isArray(parsed.camadas)) {
