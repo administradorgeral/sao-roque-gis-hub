@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sao Roque - Consulta Territorial do Cidadao</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+body {font-family: system-ui, Segoe UI, Roboto, Arial, sans-serif; margin:0; background:#f1f5f9; color:#0f172a;}
+header {background:#1e3a5f; color:white; padding:14px 18px;}
+header h1 {font-size:1.15rem; margin:0 0 4px 0;}
+header p {margin:2px 0; font-size:0.86rem; opacity:0.92;}
+.aviso {background:#7f1d1d; padding:6px 10px; border-radius:6px; display:inline-block;}
+main {display:flex; gap:12px; padding:12px; align-items:flex-start;}
+#painel-camadas {width:290px; background:white; border-radius:10px; padding:12px; box-shadow:0 1px 4px rgba(0,0,0,0.12);}
+#painel-camadas h2 {font-size:0.95rem; margin:10px 0 6px 0; border-bottom:1px solid #e2e8f0; padding-bottom:4px;}
+.item-camada {display:flex; align-items:center; gap:7px; padding:3px 0; font-size:0.85rem;}
+.ponto-cor {width:11px; height:11px; border-radius:3px; display:inline-block;}
+.pequeno {font-size:0.76rem; color:#475569; line-height:1.35;}
+#area-mapa {position:relative; flex:1;}
+#mapa {height:76vh; border-radius:10px; box-shadow:0 1px 4px rgba(0,0,0,0.12);}
+#cartao {position:absolute; right:14px; top:14px; width:min(470px, 92%); max-height:80vh; overflow:auto; background:white; border-radius:10px; box-shadow:0 4px 16px rgba(0,0,0,0.25); padding:14px 16px; z-index:1000;}
+#cartao.oculto {display:none;}
+#cartao h3 {margin:10px 0 5px 0; font-size:0.92rem; color:#1e3a5f; border-bottom:1px solid #e2e8f0; padding-bottom:3px;}
+#cartao table {width:100%; border-collapse:collapse; font-size:0.8rem;}
+#cartao td {padding:2px 4px; border-bottom:1px dashed #e2e8f0; vertical-align:top;}
+#cartao td:first-child {color:#475569; width:42%;}
+.badge {display:inline-block; padding:1px 7px; border-radius:10px; font-size:0.7rem; font-weight:600; margin-right:5px;}
+.badge-impede {background:#fee2e2; color:#991b1b;}
+.badge-condiciona {background:#fef3c7; color:#92400e;}
+.badge-diretriz {background:#dbeafe; color:#1e40af;}
+.badge-neutro {background:#e5e7eb; color:#374151;}
+.norma-linha {padding:4px 0; border-bottom:1px dashed #e2e8f0; font-size:0.8rem;}
+.atencao {color:#9f1239; font-size:0.74rem; margin-top:2px;}
+.rodape-cartao {margin-top:10px; padding-top:8px; border-top:1px solid #e2e8f0; font-size:0.72rem; color:#64748b;}
+button {background:#1e3a5f; color:white; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; font-size:0.82rem; margin-top:8px;}
+button.secundario {background:#64748b;}
+.grupo-camadas {font-size:0.78rem; font-weight:700; color:#1e3a5f; margin:8px 0 3px 0; text-transform:uppercase; letter-spacing:0.03em;}
+.fechar-cartao {float:right; background:#e2e8f0; color:#0f172a; margin-top:0; padding:2px 8px; font-weight:700;}
+.bloco-auditoria {border-left:4px solid #d97706; background:#fffbeb; padding:6px 8px; margin:5px 0; border-radius:4px; font-size:0.8rem;}
+@media print { #painel-camadas, #mapa, .fechar-cartao {display:none;} #cartao {position:static; width:100%; max-height:none; box-shadow:none;} }
+</style>
+</head>
+<body>
+<header>
+<h1>Consulta Territorial do Cidadao - Sao Roque (SP)</h1>
+<p>Revisao do Plano Diretor (PLC 03/2026 e PLC 04/2026) - clique em qualquer ponto do mapa para ver as normas do lugar.</p>
+<p class="aviso">Consulta informativa de triagem. Nao substitui consulta oficial, certidao, licenciamento nem garantia cartografica. Cruzamentos de normas vem do vinculo norma x territorio (H1) sobre a base auditada do GIS-Hub.</p>
+</header>
+<main>
+<aside id="painel-camadas">
+<h2>Camadas do mapa</h2>
+<p class="pequeno">Marque para exibir no mapa. O clique sempre consulta todas as camadas oficiais.</p>
+<div id="lista-camadas"></div>
+<h2>Sobre esta consulta</h2>
+<p class="pequeno">Pagina gerada automaticamente a partir das camadas oficiais do GIS-Hub de Sao Roque e do vinculo norma x territorio (fase H1) do Validador Legislativo. Dados embarcados, funciona offline (o fundo do mapa precisa de internet).</p>
+<p class="pequeno">Nota cartografica (H2b): a camada de declividade do PDA 2019 foi omitida deliberadamente desta consulta por agrupar 20%-45% (4.789 ha) sem isolar o limite legal de 30% (Lei 6.766/79 art. 3o, III; LC 40/06 arts. 23, VI e 42, VI).</p>
+<p class="pequeno">Gerado em: 2026-12-08T01:20:42</p>
+<div id="fontes" class="pequeno"></div>
+<button onclick="window.print()">Imprimir esta consulta</button>
+<button class="secundario" onclick="minhaLocalizacao()">Usar minha localizacao</button>
+</aside>
+<section id="area-mapa">
+<div id="mapa"></div>
+<div id="cartao" class="oculto"></div>
+</section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="dados_cidada_territorio.js"></script>
+<script>
+var DADOS = window.CIDADA_TERRITORIO;
+var mapa = L.map("mapa", {preferCanvas: true}).setView([-23.54898, -47.10956], 12);
+var rendererCanvas = L.canvas({padding: 0.5});
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "(c) OpenStreetMap"}).addTo(mapa);
+var CAMADAS = {};
+var marcador = null;
+
+function esc(s) {
+  s = String(s == null ? "" : s);
+  return s.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
+}
+
+function propsDe(cam, f) {
+  return cam.props_origem[f.origem] || {};
+}
+
+function chaveParamDe(cam, f) {
+  return (cam.chaves_param && cam.chaves_param[f.origem]) || "";
+}
+
+function anelContem(x, y, anel) {
+  var dentro = false;
+  for (var i = 0; i < anel.length; i++) {
+    var p1 = anel[i];
+    var p2 = anel[(i + 1) % anel.length];
+    if ((p1[1] > y) !== (p2[1] > y)) {
+      var xc = p1[0] + (y - p1[1]) * (p2[0] - p1[0]) / (p2[1] - p1[1]);
+      if (xc > x) { dentro = !dentro; }
+    }
+  }
+  return dentro;
+}
+
+function poligonoContem(x, y, aneis) {
+  var dentro = false;
+  for (var i = 0; i < aneis.length; i++) {
+    if (anelContem(x, y, aneis[i])) { dentro = !dentro; }
+  }
+  return dentro;
+}
+
+function geometriaContem(x, y, tipo, coords) {
+  if (tipo === "Polygon") { return poligonoContem(x, y, coords); }
+  if (tipo === "MultiPolygon") {
+    for (var i = 0; i < coords.length; i++) {
+      if (poligonoContem(x, y, coords[i])) { return true; }
+    }
+    return false;
+  }
+  return false;
+}
+
+function classeGrau(grau) {
+  var g = String(grau || "");
+  if (g.indexOf("Impeditiva") >= 0 || g.indexOf("Ved") >= 0 || g.indexOf("Severa") >= 0 || g.indexOf("Prote") >= 0 || g.indexOf("Absoluta") >= 0) { return "impede"; }
+  if (g.indexOf("Condicion") >= 0 || g.indexOf("Restri") >= 0 || g.indexOf("Obrigat") >= 0 || g.indexOf("Regulament") >= 0 || g.indexOf("Vinculante") >= 0) { return "condiciona"; }
+  if (g.indexOf("Diretriz") >= 0 || g.indexOf("Informativa") >= 0 || g.indexOf("Estrat") >= 0 || g.indexOf("Formal") >= 0 || g.indexOf("Planejamento") >= 0 || g.indexOf("Governan") >= 0) { return "diretriz"; }
+  return "neutro";
+}
+
+function rotuloGrau(g) { return g ? g : "incidencia registrada"; }
+
+DADOS.camadas.forEach(function(cam) {
+  var featuresGeo = cam.feicoes.map(function(f) {
+    var p = propsDe(cam, f);
+    return {
+      type: "Feature",
+      geometry: {type: f.tipo, coordinates: f.coords},
+      properties: {
+        _rotulo: f.rotulo,
+        _cor: p.cor || p.cor_hex || cam.cor
+      }
+    };
+  });
+  var camada = L.geoJSON({type: "FeatureCollection", features: featuresGeo}, {
+    renderer: rendererCanvas,
+    style: function(feat) {
+      var cor = (feat.properties && feat.properties._cor) || cam.cor;
+      return {color: cor, weight: 1.4, fillOpacity: 0.16};
+    },
+    onEachFeature: function(feat, layer) {
+      if (cam.feicoes.length <= 200 && feat.properties && feat.properties._rotulo) {
+        layer.bindTooltip(esc(feat.properties._rotulo), {sticky: true});
+      }
+    }
+  });
+  if (cam.visivel_inicial !== false) {
+    camada.addTo(mapa);
+  }
+  CAMADAS[cam.id] = {grupo: camada, dados: cam};
+});
+
+function tabelaParametros(chave, titulo) {
+  if (!chave) { return ""; }
+  var p = DADOS.parametros[chave];
+  if (!p) { return ""; }
+  var linhas = "";
+  var campos = [
+    ["lei_referencia", "Referencia legal"],
+    ["taxa_ocupacao", "Taxa de ocupacao maxima"],
+    ["coeficiente_aproveitamento", "Coeficiente de aproveitamento"],
+    ["gabarito_altura", "Gabarito / classe"],
+    ["lote_minimo", "Lote minimo"],
+    ["recuos", "Recuos obrigatorios"],
+    ["usos_admitidos", "Usos e observacoes"]
+  ];
+  campos.forEach(function(campo) {
+    var v = p[campo[0]];
+    if (v) { linhas = linhas + "<tr><td>" + esc(campo[1]) + "</td><td>" + esc(v) + "</td></tr>"; }
+  });
+  if (!linhas) { return ""; }
+  var cab = titulo ? '<p class="pequeno"><b>' + esc(titulo) + "</b> (" + esc(chave) + ")</p>" : "";
+  return cab + "<table>" + linhas + "</table>";
+}
+
+function secaoParametros(hits) {
+  var vistos = {};
+  var blocos = "";
+  hits.forEach(function(hit) {
+    hit.feicoes.forEach(function(f) {
+      var chave = chaveParamDe(hit.cam, f);
+      if (!chave || vistos[chave]) { return; }
+      vistos[chave] = 1;
+      var p = DADOS.parametros[chave];
+      var titulo = (p && p.nome) ? p.nome : (hit.cam.nome + " - " + f.rotulo);
+      blocos = blocos + tabelaParametros(chave, titulo);
+    });
+  });
+  if (!blocos) { return ""; }
+  return "<h3>Parametros urbanisticos e ambientais</h3>" + blocos;
+}
+
+function cardZona(cam, f) {
+  var p = propsDe(cam, f);
+  var h = "<h3>Zoneamento vigente (PMD 2006)</h3>";
+  h = h + "<p><b>" + esc(f.rotulo) + "</b>" + (p.denominacao ? " - " + esc(p.denominacao) : "") + "</p>";
+  if (p.lei_regulamentadora) { h = h + '<p class="pequeno">Lei regulamentadora: ' + esc(p.lei_regulamentadora) + (p.esfera ? " (" + esc(p.esfera) + ")" : "") + "</p>"; }
+  if (p.orgao_gestor) { h = h + '<p class="pequeno">Orgao gestor: ' + esc(p.orgao_gestor) + "</p>"; }
+  return h;
+}
+
+function cardProposta(cam, f) {
+  var p = propsDe(cam, f);
+  var h = "<h3>Proposta da Revisao 2026 (PLC 03 e 04/2026)</h3>";
+  h = h + "<p><b>" + esc(f.rotulo) + "</b>" + (p.area_ha ? " - " + esc(p.area_ha) + " ha" : "") + "</p>";
+  if (p.explicacao_cidada) { h = h + '<p class="pequeno">' + esc(p.explicacao_cidada) + "</p>"; }
+  if (p.referencia_legal) { h = h + '<p class="pequeno">Referencia legal: ' + esc(p.referencia_legal) + "</p>"; }
+  if (p.link_validador) { h = h + '<p><a href="' + esc(p.link_validador) + '" target="_blank">Ver detalhes no validador legislativo</a></p>'; }
+  return h;
+}
+
+function secaoAuditoriaPL(hits) {
+  var blocos = "";
+  hits.forEach(function(hit) {
+    if (hit.cam.grupo !== "Auditoria PL 2026") { return; }
+    hit.feicoes.forEach(function(f) {
+      var p = propsDe(hit.cam, f);
+      blocos = blocos + '<div class="bloco-auditoria">';
+      blocos = blocos + '<b style="color:' + esc(hit.cam.cor) + '">' + esc(hit.cam.nome) + "</b>";
+      if (f.rotulo && f.rotulo !== hit.cam.nome) { blocos = blocos + " - " + esc(f.rotulo); }
+      if (p.area_ha) { blocos = blocos + " (" + esc(p.area_ha) + " ha)"; }
+      if (p.explicacao_cidada) { blocos = blocos + '<div class="pequeno">' + esc(p.explicacao_cidada) + "</div>"; }
+      if (p.referencia_legal) { blocos = blocos + '<div class="pequeno"><b>Referencia legal:</b> ' + esc(p.referencia_legal) + "</div>"; }
+      if (p.link_validador) { blocos = blocos + '<div class="pequeno"><a href="' + esc(p.link_validador) + '" target="_blank">Ver detalhes no validador legislativo</a></div>'; }
+      blocos = blocos + "</div>";
+    });
+  });
+  if (!blocos) { return ""; }
+  return "<h3>Alertas da Auditoria PL 2026 (camadas CIM)</h3>" + blocos;
+}
+
+function secaoProtecoes(hits) {
+  var linhas = "";
+  hits.forEach(function(hit) {
+    if (hit.cam.grupo !== "Protecoes") { return; }
+    hit.feicoes.forEach(function(f) {
+      var p = propsDe(hit.cam, f);
+      var detalhe = p.lei_criacao || p.base_legal || p.documento_origem || p.referencia_legal || "";
+      var extra = p.diretriz_ambiental || p.lei_mananciais || p.dimensoes || "";
+      linhas = linhas + '<div class="norma-linha"><b style="color:' + hit.cam.cor + '">' + esc(f.rotulo) + "</b>" + (detalhe ? " - " + esc(detalhe) : "") + (extra ? '<div class="pequeno">' + esc(extra) + "</div>" : "") + "</div>";
+    });
+  });
+  if (!linhas) { return ""; }
+  return "<h3>Protecoes e restricoes que incidem aqui</h3>" + linhas;
+}
+
+function secaoNormas(hits) {
+  var vistos = {};
+  var linhas = "";
+  hits.forEach(function(hit) {
+    hit.cam.normas.forEach(function(n) {
+      var chave = hit.cam.id + "|" + n.norma + "|" + n.dispositivo + "|" + n.origem;
+      if (vistos[chave]) { return; }
+      vistos[chave] = 1;
+      var etiqueta = "";
+      if (n.origem === "proposta_2026") { etiqueta = '<span class="badge badge-diretriz">proposta 2026</span> '; }
+      if (n.origem === "fora_do_nucleo") { etiqueta = '<span class="badge badge-neutro">fora do nucleo</span> '; }
+      var linkOficial = n.url_oficial ? ' (<a href="' + esc(n.url_oficial) + '" target="_blank" rel="noopener">fonte oficial</a>)' : "";
+      linhas = linhas + '<div class="norma-linha"><span class="badge badge-' + classeGrau(n.grau) + '">' + esc(rotuloGrau(n.grau)) + "</span>" + etiqueta + "<b>" + esc(n.norma) + "</b> - " + esc(n.identificacao) + (n.dispositivo ? " | " + esc(n.dispositivo) : "") + (n.esfera ? " | " + esc(n.esfera) : "") + linkOficial;
+      if (n.atencao) { linhas = linhas + '<div class="atencao">Ponto de atencao: ' + esc(n.atencao) + "</div>"; }
+      linhas = linhas + "</div>";
+    });
+  });
+  if (!linhas) { return ""; }
+  return "<h3>Normas de confronto desta area (triagem)</h3>" + linhas;
+}
+
+function fontesHits(hits) {
+  var vistos = {};
+  var partes = [];
+  hits.forEach(function(hit) {
+    if (vistos[hit.cam.id]) { return; }
+    vistos[hit.cam.id] = 1;
+    partes.push(hit.cam.id + " (" + hit.cam.arquivo + ", sha256 " + hit.cam.sha256.slice(0, 10) + "...)");
+  });
+  return partes.join("; ");
+}
+
+function fecharCartao() {
+  var cartao = document.getElementById("cartao");
+  cartao.classList.add("oculto");
+}
+
+function renderCard(hits, lat, lon) {
+  var h = '<button class="fechar-cartao" type="button" onclick="fecharCartao()" title="Fechar cartao">x</button>';
+  h = h + "<h2>Ponto consultado</h2>";
+  h = h + '<p class="pequeno">Latitude ' + lat.toFixed(6) + " / Longitude " + lon.toFixed(6) + "</p>";
+  var distrito = null;
+  var noMunicipio = false;
+  hits.forEach(function(hit) {
+    if (hit.cam.id === "distritos") { distrito = hit.feicoes[0].rotulo; }
+    if (hit.cam.id === "territorio_municipal") { noMunicipio = true; }
+  });
+  h = h + "<p><b>" + (noMunicipio ? (distrito ? esc(distrito) : "Sao Roque") : "Fora do perimetro municipal") + "</b></p>";
+  if (hits.length === 0) {
+    h = h + "<p>Nenhuma camada oficial incide neste ponto.</p>";
+  }
+  hits.forEach(function(hit) {
+    if (hit.cam.id === "zoneamento") {
+      hit.feicoes.forEach(function(f) { h = h + cardZona(hit.cam, f); });
+    }
+    if (hit.cam.id === "proposta_2026") {
+      hit.feicoes.forEach(function(f) { h = h + cardProposta(hit.cam, f); });
+    }
+  });
+  h = h + secaoParametros(hits);
+  h = h + secaoAuditoriaPL(hits);
+  h = h + secaoProtecoes(hits);
+  h = h + secaoNormas(hits);
+  h = h + '<div class="rodape-cartao">' + esc(DADOS.aviso) + "<br><b>Fontes:</b> " + esc(fontesHits(hits)) + "<br>Gerado em " + esc(DADOS.gerado_em) + ".</div>";
+  var cartao = document.getElementById("cartao");
+  cartao.innerHTML = h;
+  cartao.classList.remove("oculto");
+}
+
+function montarListaCamadas() {
+  var cont = document.getElementById("lista-camadas");
+  var gruposOrdem = ["Auditoria PL 2026", "Zoneamento", "Protecoes", "Contexto"];
+  var porGrupo = {};
+  DADOS.camadas.forEach(function(cam) {
+    var g = cam.grupo || "Outras";
+    if (!porGrupo[g]) { porGrupo[g] = []; }
+    porGrupo[g].push(cam);
+  });
+  var html = "";
+  gruposOrdem.concat(Object.keys(porGrupo)).forEach(function(g) {
+    if (!porGrupo[g]) { return; }
+    var lista = porGrupo[g];
+    delete porGrupo[g];
+    html = html + '<div class="grupo-camadas">' + esc(g) + "</div>";
+    lista.forEach(function(cam) {
+      var marcado = cam.visivel_inicial !== false ? " checked" : "";
+      html = html + '<label class="item-camada"><input type="checkbox" class="toggle-camada" value="' + cam.id + '"' + marcado + "> ";
+      html = html + '<span class="ponto-cor" style="background:' + cam.cor + '"></span> ' + esc(cam.nome) + " (" + cam.feicoes.length + ")</label>";
+    });
+  });
+  cont.innerHTML = html;
+  document.querySelectorAll(".toggle-camada").forEach(function(chk) {
+    chk.addEventListener("change", function() {
+      var c = CAMADAS[chk.value];
+      if (!c) { return; }
+      if (chk.checked) { mapa.addLayer(c.grupo); } else { mapa.removeLayer(c.grupo); }
+    });
+  });
+}
+
+function consultarPonto(lat, lon) {
+  if (marcador) { mapa.removeLayer(marcador); }
+  marcador = L.circleMarker([lat, lon], {radius: 6, color: "#1e3a5f", fillOpacity: 0.9}).addTo(mapa);
+  var hits = [];
+  DADOS.camadas.forEach(function(cam) {
+    var locais = [];
+    cam.feicoes.forEach(function(f) {
+      if (geometriaContem(lon, lat, f.tipo, f.coords)) { locais.push(f); }
+    });
+    if (locais.length) { hits.push({cam: cam, feicoes: locais}); }
+  });
+  renderCard(hits, lat, lon);
+  return hits;
+}
+
+window.consultarPonto = consultarPonto;
+window.fecharCartao = fecharCartao;
+
+function minhaLocalizacao() {
+  navigator.geolocation.getCurrentPosition(function(pos) {
+    var lat = pos.coords.latitude;
+    var lon = pos.coords.longitude;
+    mapa.setView([lat, lon], 15);
+    consultarPonto(lat, lon);
+  });
+}
+
+mapa.on("click", function(ev) {
+  consultarPonto(ev.latlng.lat, ev.latlng.lng);
+});
+
+montarListaCamadas();
+document.getElementById("fontes").innerHTML = DADOS.fontes.map(function(f) {
+  return f.arquivo + " (" + f.feicoes + " feicoes; sha256 " + f.sha256.slice(0, 10) + "...)";
+}).join("<br>");
+
+</script>
+</body>
+</html>

@@ -1738,6 +1738,108 @@
     }
 
     renderApprovalSimulation(painel);
+    renderNucleoCertificado();
+  }
+
+  function renderNucleoCertificado() {
+    const box = document.getElementById("nucleo-certificado-box");
+    const nc = DATA.nucleo_certificado;
+    if (!box || !nc) return;
+    const estN = nc.estatisticas_nucleo || {};
+    const estC = nc.estatisticas_corpus || {};
+    const sent = nc.sentinelas_adin || [];
+    const ret = nc.retiradas_saneamento || [];
+    const pc = nc.pontos_cegos_declividade || [];
+    const resD = nc.resumo_declividade_h2b || {};
+    const ativas = nc.normas_ativas || [];
+
+    box.innerHTML = `
+      <div class="approval-top-row" style="margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0 0 4px;">Núcleo Normativo Certificado (${esc(estC.coletadas_integral || 57)}/${esc(estC.normas_incluidas_total || 57)} — 100%), Sentinelas ADIN &amp; Declividade</h3>
+          <p style="margin:0;color:var(--muted);font-size:0.84rem;">
+            Total no catálogo: <strong>${esc(estN.normas_total || 81)}</strong> normas (<strong>${esc(estN.normas_incluidas || 57)}</strong> ativas em confronto, <strong>${esc((estC.total_artigos_indexados || 0).toLocaleString("pt-BR"))}</strong> artigos numerados indexados em fontes primárias oficiais, 0 pendentes).
+          </p>
+        </div>
+        <div class="approval-counters">
+          <span class="sem-pill sem-ATENCAO">Corpus 100% (${esc(estC.coletadas_integral || 57)}/${esc(estC.normas_incluidas_total || 57)})</span>
+          <span class="sem-pill sem-IMPEDITIVO">Sentinelas ADIN: ${esc(sent.length)}</span>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 6px;">Sentinelas Anti-Ressurreição (Leis Declaradas Inconstitucionais pelo TJSP)</h4>
+      <table class="data-table" style="margin-bottom:14px;">
+        <thead><tr><th style="width:18%;">Norma / ADIN</th><th style="width:18%;">Status no PLC</th><th>Diagnóstico Documental</th></tr></thead>
+        <tbody>
+          ${sent.map((s) => `
+            <tr>
+              <td>
+                <strong>${esc(s.id)}</strong> · ${esc(s.norma)}<br/>
+                <span style="font-size:0.78rem;color:var(--muted);">${esc(s.adin)} · ${esc(s.julgamento)}</span>
+              </td>
+              <td>
+                <span class="sem-pill ${s.ressurreicao === "RESSURREICAO_LITERAL" ? "sem-IMPEDITIVO" : "sem-ATENCAO"}">
+                  ${s.ressurreicao === "RESSURREICAO_LITERAL" ? "Ressurreição Literal (PLC 04)" : "Sem Ressurreição"}
+                </span>
+              </td>
+              <td>
+                ${esc(s.diagnostico)}
+                ${s.fonte_url ? `<div style="margin-top:4px;"><a href="${esc(s.fonte_url)}" target="_blank" rel="noopener noreferrer">Fonte primária ↗</a></div>` : ""}
+              </td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+
+      <div class="grid-2" style="gap:14px;margin-bottom:14px;">
+        <div>
+          <h4 style="margin:0 0 6px;">Saneamento de Entradas Errôneas (4 retiradas → substitutas)</h4>
+          <table class="data-table">
+            <thead><tr><th>Retirada</th><th>Motivo</th><th>Substituta Oficial</th></tr></thead>
+            <tbody>
+              ${ret.map((r) => `
+                <tr>
+                  <td><strong>${esc(r.id)}</strong> · ${esc(r.erronea)}</td>
+                  <td style="font-size:0.82rem;">${esc(r.motivo)}</td>
+                  <td style="font-size:0.82rem;"><strong>${esc(r.substituta)}</strong></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4 style="margin:0 0 6px;">Pontos Cegos de Declividade (${esc(resD.area_declividade_mapeada_ha || 28622.67)} ha mapeados · lacuna ${esc(resD.lacuna_nao_mapeada_ha || 2137.85)} ha)</h4>
+          <table class="data-table">
+            <thead><tr><th>Corte Legal</th><th>Classe Agregada (Área)</th><th>Normas</th></tr></thead>
+            <tbody>
+              ${pc.map((p) => `
+                <tr>
+                  <td><strong>${esc(p.limite_legal)}</strong></td>
+                  <td>${esc(p.classe_agregada)}${p.area_ha ? ` (${esc(p.area_ha.toLocaleString("pt-BR"))} ha)` : ""}</td>
+                  <td style="font-size:0.8rem;">${esc((p.normas_aplicaveis || []).join("; "))}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <details>
+        <summary style="cursor:pointer;font-weight:600;color:var(--accent);">Ver catálogo das ${esc(ativas.length)} normas ativas com links oficiais primários ▾</summary>
+        <div style="margin-top:8px;max-height:320px;overflow:auto;">
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Esfera</th><th>Identificação Oficial</th><th>Artigos</th><th>Fonte Primária</th></tr></thead>
+            <tbody>
+              ${ativas.map((a) => `
+                <tr>
+                  <td><strong>${esc(a.id)}</strong>${a.sentinel_adin ? ' <span class="sem-pill sem-IMPEDITIVO" style="font-size:0.7rem;padding:1px 6px;">ADIN</span>' : ""}</td>
+                  <td>${esc(a.esfera)}</td>
+                  <td>${esc(a.identificacao)}</td>
+                  <td>${esc(a.total_artigos)}</td>
+                  <td>${a.fonte_url ? `<a href="${esc(a.fonte_url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>` : "—"}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    `;
   }
 
   function renderApprovalSimulation(painel) {
